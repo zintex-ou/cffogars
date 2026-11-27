@@ -146,6 +146,8 @@ const D = {
   mvpTie: ["empate", "empat", "tie"],
   mvpSeeAll: ["Todas las votaciones", "Totes les votacions", "All votes"],
   mvpAwards: ["MVP", "MVP", "MVP awards"],
+  mvpShowAll: ["Ver todos los jugadores", "Veure tots els jugadors", "Show all players"],
+  mvpShowLess: ["Mostrar menos", "Mostra'n menys", "Show fewer"],
   gbTitle: ["Libro de visitas", "Llibre de visites", "Guestbook"],
   gbKicker: ["Deja tu mensaje", "Deixa el teu missatge", "Leave a message"],
   gbIntro: ["Aficionados, rivales, antiguos jugadores: dejad vuestro saludo.", "Aficionats, rivals, antics jugadors: deixeu la vostra salutació.", "Fans, rivals, former players: leave us a note."],

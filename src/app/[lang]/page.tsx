@@ -104,13 +104,13 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
       </section>
 
-      {last && mvp && (
+      {last && mvp && mvp.initial.total > 0 && (
         <section className="wrap" style={{ paddingTop: "clamp(40px,5vw,72px)" }}>
           <div className="rule" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
             <div><div className="kicker dark">J{last.round} · {fmtDate(lang, last.date).short}</div><h2 className="h-sec" style={{ marginTop: 4 }}>{t.mvpTitle}</h2></div>
             <Link className="btn" href={`/${lang}/mvp`}>{t.mvpSeeAll} →</Link>
           </div>
-          <MvpVote matchId={last.id} candidates={mvp.candidates} initial={mvp.initial} t={mvp.t} lang={lang} />
+          <MvpVote matchId={last.id} candidates={mvp.candidates} initial={mvp.initial} t={mvp.t} lang={lang} compact={3} featured={mvp.featured} />
         </section>
       )}
       <section className="wrap" style={{ paddingTop: "clamp(56px,7vw,104px)", paddingBottom: "clamp(56px,7vw,104px)", display: "flex", flexWrap: "wrap", gap: "clamp(32px,4vw,56px)" }}>

@@ -37,7 +37,7 @@ export default async function Mvp({ params }: { params: Promise<{ lang: string }
                 <b>{current.homeGoals}–{current.awayGoals}</b>
                 <span className={isMine(feed, current) ? "" : "me"}>{current.away.name}<Badge team={current.away} size={24} dark={!isMine(feed, current)} /></span>
               </div>
-              <MvpVote matchId={current.id} candidates={cur.candidates} initial={cur.initial} t={cur.t} lang={lang} />
+              <MvpVote matchId={current.id} candidates={cur.candidates} initial={cur.initial} t={cur.t} lang={lang} featured={cur.featured} />
             </>
           ) : <p style={{ color: "var(--muted)" }}>{t.mvpPending}</p>}
         </div>

@@ -14,12 +14,12 @@ export async function mvpProps(feed: Feed, m: Match, t: Dict) {
   const u = userFromCookie((await cookies()).get("gbu")?.value);
   const state = voteState(m);
   const mine = u ? myVote(m.id, u.id) : null;
-  const show = state === "closed" || mine != null;
-  const T: MvpT = { vote: t.mvpVote, yourVote: t.mvpYourVote, open: t.mvpOpen, closed: t.mvpClosed, pending: t.mvpPending, login: t.mvpLogin, notApproved: t.mvpNotApproved, votes: t.mvpVotes, vote1: t.mvpVote1, noVotes: t.mvpNoVotes, nick: t.gbNick, pass: t.gbPass, register: t.gbRegister, errLogin: t.gbErrLogin, tie: t.mvpTie, winner: t.mvpTitle };
+  const T: MvpT = { vote: t.mvpVote, yourVote: t.mvpYourVote, open: t.mvpOpen, closed: t.mvpClosed, pending: t.mvpPending, login: t.mvpLogin, notApproved: t.mvpNotApproved, votes: t.mvpVotes, vote1: t.mvpVote1, noVotes: t.mvpNoVotes, nick: t.gbNick, pass: t.gbPass, register: t.gbRegister, errLogin: t.gbErrLogin, tie: t.mvpTie, winner: t.mvpTitle, showAll: t.mvpShowAll, showLess: t.mvpShowLess };
   return {
     candidates: candidatesFor(feed, m),
-    initial: { state, canVote: !!u && isVoter(u.id) && state === "open" && mine == null, loggedIn: !!u, approved: !!u && isVoter(u.id), myVote: mine, total: totalVotes(m.id), results: show ? results(m.id) : [] },
+    initial: { state, canVote: !!u && isVoter(u.id) && state === "open" && mine == null, loggedIn: !!u, approved: !!u && isVoter(u.id), myVote: mine, total: totalVotes(m.id), results: results(m.id) },
     t: T,
+    featured: [...new Set(m.events.filter((e) => e.team === "mine" && e.playerId != null).flatMap((e) => [e.playerId as number, ...(e.assistId ? [e.assistId] : [])]))],
   };
 }
 export const playerName = (feed: Feed, id: number) => { const p = feed.squad.find((x) => x.id === id); return p ? displayName(p) : "?"; };

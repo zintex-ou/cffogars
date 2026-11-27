@@ -13,8 +13,7 @@ async function payload(matchId: number, userId: number | null) {
   const state = voteState(m);
   const mine = userId ? myVote(matchId, userId) : null;
   const total = totalVotes(matchId);
-  const show = state === "closed" || mine != null; // results visible after you vote, or once closed
-  return { matchId, state, canVote: !!userId && isVoter(userId) && state === "open" && mine == null, loggedIn: !!userId, approved: !!userId && isVoter(userId), myVote: mine, total, results: show ? results(matchId) : [] };
+  return { matchId, state, canVote: !!userId && isVoter(userId) && state === "open" && mine == null, loggedIn: !!userId, approved: !!userId && isVoter(userId), myVote: mine, total, results: results(matchId) };
 }
 
 export async function GET(req: Request) {

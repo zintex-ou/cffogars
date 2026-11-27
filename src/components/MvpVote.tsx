@@ -4,13 +4,14 @@ import Link from "next/link";
 
 export type Candidate = { id: number; name: string; surname: string; dorsal: number | null; photo: string | null };
 type Data = { state: "open" | "closed" | "pending"; canVote: boolean; loggedIn: boolean; approved: boolean; myVote: number | null; total: number; results: { playerId: number; votes: number }[] };
-export type MvpT = Record<"vote" | "yourVote" | "open" | "closed" | "pending" | "login" | "notApproved" | "votes" | "vote1" | "noVotes" | "nick" | "pass" | "register" | "errLogin" | "tie" | "winner", string>;
+export type MvpT = Record<"vote" | "yourVote" | "open" | "closed" | "pending" | "login" | "notApproved" | "votes" | "vote1" | "noVotes" | "nick" | "pass" | "register" | "errLogin" | "tie" | "winner" | "showAll" | "showLess", string>;
 
-export default function MvpVote({ matchId, candidates, initial, t, lang }: { matchId: number; candidates: Candidate[]; initial: Data; t: MvpT; lang: string }) {
+export default function MvpVote({ matchId, candidates, initial, t, lang, compact = 0, featured = [] }: { matchId: number; candidates: Candidate[]; initial: Data; t: MvpT; lang: string; compact?: number; featured?: number[] }) {
   const [d, setD] = useState<Data>(initial);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [login, setLogin] = useState(false);
+  const [all, setAll] = useState(false);
   useEffect(() => { setD(initial); }, [initial]);
 
   const vote = async (playerId: number) => {
@@ -31,9 +32,12 @@ export default function MvpVote({ matchId, candidates, initial, t, lang }: { mat
   };
 
   const votesOf = (id: number) => d.results.find((r) => r.playerId === id)?.votes ?? 0;
-  const show = d.results.length > 0 || d.state === "closed";
+  const show = d.total > 0 || d.state === "closed";
   const top = d.results[0]?.votes ?? 0;
-  const list = [...candidates].sort((a, b) => (show ? votesOf(b.id) - votesOf(a.id) : 0) || (a.dorsal ?? 999) - (b.dorsal ?? 999));
+  const feat = (id: number) => (featured.includes(id) ? 0 : 1);
+  const sorted = [...candidates].sort((a, b) => (show ? votesOf(b.id) - votesOf(a.id) : 0) || feat(a.id) - feat(b.id) || (a.dorsal ?? 999) - (b.dorsal ?? 999));
+  const limited = compact > 0 && !all && sorted.length > compact;
+  const list = limited ? sorted.slice(0, compact) : sorted;
   const tag = d.state === "open" ? t.open : d.state === "closed" ? t.closed : t.pending;
 
   return (
@@ -72,6 +76,7 @@ export default function MvpVote({ matchId, candidates, initial, t, lang }: { mat
           );
         })}
       </ul>
+      {compact > 0 && sorted.length > compact && <button type="button" className="btn mvp-more" onClick={() => setAll(!all)}>{all ? t.showLess : `${t.showAll} (${sorted.length})`}</button>}
       {show && d.total === 0 && <p className="mvp-note">{t.noVotes}</p>}
     </div>
   );
