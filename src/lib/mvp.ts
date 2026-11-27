@@ -9,6 +9,7 @@ function tables() {
     match_id INTEGER NOT NULL, user_id INTEGER NOT NULL, player_id INTEGER NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (match_id, user_id))`);
   d.exec(`CREATE TABLE IF NOT EXISTS mvp_matches (match_id INTEGER PRIMARY KEY, state TEXT)`); // state: 'open' | 'closed' | NULL (automatic)
+  try { d.exec("ALTER TABLE mvp_matches ADD COLUMN winner INTEGER"); } catch {} // manually awarded MVP (overrides the vote)
   try { d.exec("ALTER TABLE users ADD COLUMN voter INTEGER NOT NULL DEFAULT 0"); } catch {}
   return d;
 }
@@ -19,7 +20,8 @@ export const played = (m: MatchLike) => m.status === "played" || m.status === "w
 /** open | closed | pending (not played yet) */
 export function voteState(m: MatchLike): "open" | "closed" | "pending" {
   if (!played(m)) return "pending";
-  const row = tables().prepare("SELECT state FROM mvp_matches WHERE match_id = ?").get(m.id) as { state: string | null } | undefined;
+  const row = tables().prepare("SELECT state, winner FROM mvp_matches WHERE match_id = ?").get(m.id) as { state: string | null; winner: number | null } | undefined;
+  if (row?.winner) return "closed";
   if (row?.state === "open") return "open";
   if (row?.state === "closed") return "closed";
   const limit = new Date(m.date + "T23:59:59Z").getTime() + VOTE_DAYS * 86400e3;
@@ -59,7 +61,13 @@ export function totalVotes(matchId: number) {
   return (tables().prepare("SELECT COUNT(*) AS n FROM mvp_votes WHERE match_id = ?").get(matchId) as { n: number }).n;
 }
 /** Winner(s) of a match (ties share it). Only meaningful once voting is closed. */
+export function manualWinner(matchId: number): number | null {
+  const r = tables().prepare("SELECT winner FROM mvp_matches WHERE match_id = ?").get(matchId) as { winner: number | null } | undefined;
+  return r?.winner ?? null;
+}
 export function winners(matchId: number): number[] {
+  const manual = manualWinner(matchId);
+  if (manual) return [manual];
   const r = results(matchId);
   if (!r.length) return [];
   return r.filter((x) => x.votes === r[0].votes).map((x) => x.playerId);
