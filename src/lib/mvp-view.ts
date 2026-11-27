@@ -18,7 +18,7 @@ export async function mvpProps(feed: Feed, m: Match, t: Dict) {
   const T: MvpT = { vote: t.mvpVote, yourVote: t.mvpYourVote, open: t.mvpOpen, closed: t.mvpClosed, pending: t.mvpPending, login: t.mvpLogin, notApproved: t.mvpNotApproved, votes: t.mvpVotes, vote1: t.mvpVote1, noVotes: t.mvpNoVotes, nick: t.gbNick, pass: t.gbPass, register: t.gbRegister, errLogin: t.gbErrLogin, tie: t.mvpTie, winner: t.mvpTitle };
   return {
     candidates: candidatesFor(feed, m),
-    initial: { state, canVote: !!u && isVoter(u.id) && state === "open", loggedIn: !!u, approved: !!u && isVoter(u.id), myVote: mine, total: totalVotes(m.id), results: show ? results(m.id) : [] },
+    initial: { state, canVote: !!u && isVoter(u.id) && state === "open" && mine == null, loggedIn: !!u, approved: !!u && isVoter(u.id), myVote: mine, total: totalVotes(m.id), results: show ? results(m.id) : [] },
     t: T,
   };
 }

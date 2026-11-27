@@ -1,7 +1,7 @@
 /** MVP of the match: one vote per approved user per match. Stored in the guestbook sqlite. */
 import { usersTable } from "./guestbook";
 
-export const VOTE_DAYS = 4; // voting stays open this many days after match day unless the admin closes/opens it by hand
+export const VOTE_DAYS = 2; // voting stays open this many days after match day unless the admin closes/opens it by hand
 
 function tables() {
   const d = usersTable();
@@ -42,8 +42,10 @@ export function isVoter(userId: number) {
 export function setVoter(userId: number, on: boolean) { tables().prepare("UPDATE users SET voter = ? WHERE id = ?").run(on ? 1 : 0, userId); }
 export function listVoters(): number[] { return (tables().prepare("SELECT id FROM users WHERE voter = 1").all() as { id: number }[]).map((r) => r.id); }
 
-export function castVote(matchId: number, userId: number, playerId: number) {
-  tables().prepare("INSERT INTO mvp_votes (match_id, user_id, player_id) VALUES (?, ?, ?) ON CONFLICT(match_id, user_id) DO UPDATE SET player_id = excluded.player_id, created_at = datetime('now')").run(matchId, userId, playerId);
+/** One vote per user per match; a second vote is rejected (returns false). */
+export function castVote(matchId: number, userId: number, playerId: number): boolean {
+  const r = tables().prepare("INSERT OR IGNORE INTO mvp_votes (match_id, user_id, player_id) VALUES (?, ?, ?)").run(matchId, userId, playerId);
+  return r.changes > 0;
 }
 export function myVote(matchId: number, userId: number): number | null {
   const r = tables().prepare("SELECT player_id FROM mvp_votes WHERE match_id = ? AND user_id = ?").get(matchId, userId) as { player_id: number } | undefined;

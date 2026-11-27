@@ -14,7 +14,7 @@ async function payload(matchId: number, userId: number | null) {
   const mine = userId ? myVote(matchId, userId) : null;
   const total = totalVotes(matchId);
   const show = state === "closed" || mine != null; // results visible after you vote, or once closed
-  return { matchId, state, canVote: !!userId && isVoter(userId) && state === "open", loggedIn: !!userId, approved: !!userId && isVoter(userId), myVote: mine, total, results: show ? results(matchId) : [] };
+  return { matchId, state, canVote: !!userId && isVoter(userId) && state === "open" && mine == null, loggedIn: !!userId, approved: !!userId && isVoter(userId), myVote: mine, total, results: show ? results(matchId) : [] };
 }
 
 export async function GET(req: Request) {
@@ -36,6 +36,6 @@ export async function POST(req: Request) {
   if (voteState(m) !== "open") return NextResponse.json({ error: "closed" }, { status: 409 });
   const candidates = (m.lineup?.length ? m.lineup : feed.squad.map((p) => p.id));
   if (!candidates.includes(Number(b.playerId))) return NextResponse.json({ error: "noplayer" }, { status: 400 });
-  castVote(m.id, u.id, Number(b.playerId));
+  if (!castVote(m.id, u.id, Number(b.playerId))) return NextResponse.json({ error: "voted" }, { status: 409 });
   return NextResponse.json(await payload(m.id, u.id));
 }

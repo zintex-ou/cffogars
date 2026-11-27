@@ -130,7 +130,7 @@ const D = {
   mvp: ["MVP", "MVP", "MVP"],
   mvpTitle: ["MVP del partido", "MVP del partit", "Man of the match"],
   mvpKicker: ["Vota al mejor jugador", "Vota el millor jugador", "Vote for the best player"],
-  mvpIntro: ["Después de cada partido, jugadores, cuerpo técnico y aficionados de confianza eligen al MVP. Un voto por persona; puedes cambiarlo mientras la votación esté abierta.", "Després de cada partit, jugadors, cos tècnic i aficionats de confiança trien l'MVP. Un vot per persona; el pots canviar mentre la votació sigui oberta.", "After every match, players, staff and trusted fans pick the MVP. One vote each; you can change it while voting is open."],
+  mvpIntro: ["Después de cada partido, jugadores, cuerpo técnico y aficionados de confianza eligen al MVP. Un voto por persona, y es definitivo.", "Després de cada partit, jugadors, cos tècnic i aficionats de confiança trien l'MVP. Un vot per persona, i és definitiu.", "After every match, players, staff and trusted fans pick the MVP. One vote each, and it is final."],
   mvpVote: ["Votar", "Votar", "Vote"],
   mvpYourVote: ["Tu voto", "El teu vot", "Your vote"],
   mvpOpen: ["Votación abierta", "Votació oberta", "Voting open"],
