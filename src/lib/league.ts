@@ -10,7 +10,7 @@ export type GoalEvent = { type: "gol" | "gol_pen"; minute: number | null; player
 export type Match = {
   id: number; round: number; date: string; time: string | null; field: string | null;
   status: "scheduled" | "played" | "walkover" | "postponed" | "cancelled" | string; notes: string | null;
-  home: TeamInfo; away: TeamInfo; homeGoals: number | null; awayGoals: number | null; events: GoalEvent[];
+  home: TeamInfo; away: TeamInfo; homeGoals: number | null; awayGoals: number | null; events: GoalEvent[]; lineup?: number[];
 };
 export type Row = { pos: number; team: TeamInfo; pj: number; w: number; d: number; l: number; gf: number; gc: number; dg: number; pts: number; form: ("W" | "D" | "L")[] };
 export type Player = {

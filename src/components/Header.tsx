@@ -10,6 +10,7 @@ export const NAV: { key: keyof Dict; path: string }[] = [
   { key: "team", path: "/equip" },
   { key: "fixtures", path: "/calendari" },
   { key: "results", path: "/resultats" },
+  { key: "mvp", path: "/mvp" },
   { key: "league", path: "/lliga" },
   { key: "videos", path: "/videos" },
   { key: "guestbookNav", path: "/llibre" },

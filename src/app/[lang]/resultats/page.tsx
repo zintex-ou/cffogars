@@ -2,6 +2,10 @@ import { notFound } from "next/navigation";
 import { isLang, t as dict } from "@/lib/i18n";
 import { getFeed, played, outcome } from "@/lib/league";
 import { ResultCard, NoData } from "@/components/league";
+import { voteState, winners } from "@/lib/mvp";
+import { displayName } from "@/lib/league";
+
+export const dynamic = "force-dynamic";
 
 export default async function Resultats({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -23,7 +27,7 @@ export default async function Resultats({ params }: { params: Promise<{ lang: st
         </div>
       </div></section>
       <section className="wrap section rgrid">
-        {list.map((m) => <ResultCard key={m.id} feed={feed} m={m} t={t} lang={lang} />)}
+        {list.map((m) => <ResultCard key={m.id} feed={feed} m={m} t={t} lang={lang} mvp={voteState(m) === "closed" ? winners(m.id).flatMap((id) => { const p = feed.squad.find((x) => x.id === id); return p ? [{ id, name: displayName(p) }] : []; }) : []} />)}
       </section>
     </main>
   );

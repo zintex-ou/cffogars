@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLang, t as dict, posLabel, fmtDate } from "@/lib/i18n";
-import { getPlayer, leagueAsset, LEAGUE_URL } from "@/lib/league";
+import { getPlayer, getFeed, leagueAsset, LEAGUE_URL } from "@/lib/league";
+import { mvpTable } from "@/lib/mvp";
 import { Badge } from "@/components/league";
 import { localPhoto } from "@/content/portraits";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 const RATIO: Record<string, number> = { "0": 0.449, "1": 0.23, "2": 0.463, "3": 0.45, "4": 0.477, "5": 0.439, "6": 0.459, "7": 0.458, "8": 0.435, "9": 0.45 };
 
@@ -22,6 +23,8 @@ export default async function Jugador({ params }: { params: Promise<{ lang: stri
   const c = await getPlayer(Number(id));
   if (!c) notFound();
   const { player: p, team, stats: st, history } = c;
+  const feed = await getFeed();
+  const mvps = feed && feed.team.id === team.id ? mvpTable(feed.matches).get(p.id) ?? 0 : 0;
   const gk = p.position === "POR";
   const photo = localPhoto(p) ?? leagueAsset(p.photo);
   const label = (r: string) => (t as Record<string, string>)[r] ?? r;
@@ -58,6 +61,7 @@ export default async function Jugador({ params }: { params: Promise<{ lang: stri
             {gk && <div><b>{st.conceded}</b><small>{t.conceded}</small></div>}
             <div><b>{st.yellows}</b><small><span className="cardico y" />{t.yellowsFull}</small></div>
             <div className={st.reds ? "warn" : ""}><b>{st.reds}</b><small><span className="cardico r" />{t.redsFull}</small></div>
+            {mvps > 0 && <div><b>{mvps}</b><small>★ {t.mvpAwards}</small></div>}
           </div>
 
           {c.sanctions.length > 0 && (

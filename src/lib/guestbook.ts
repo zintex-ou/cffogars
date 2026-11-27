@@ -68,8 +68,8 @@ export function consumeToken(token: string) {
 }
 
 /* ---------------- users & sessions ---------------- */
-export type User = { id: number; nick: string; player_id: number | null; status: string | null; created_at: string };
-function usersTable() {
+export type User = { id: number; nick: string; player_id: number | null; status: string | null; created_at: string; voter?: number };
+export function usersTable() {
   const d = db();
   d.exec(`CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, nick TEXT NOT NULL UNIQUE COLLATE NOCASE, pass TEXT NOT NULL, player_id INTEGER, status TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))`);
   try { d.exec("ALTER TABLE entries ADD COLUMN user_id INTEGER"); } catch {}
@@ -96,7 +96,7 @@ export function login(nick: string, pass: string): User | null {
 export function getUser(id: number): User | null {
   return (usersTable().prepare("SELECT id, nick, player_id, status, created_at FROM users WHERE id = ?").get(id) as User) ?? null;
 }
-export function listUsers(): User[] { return usersTable().prepare("SELECT id, nick, player_id, status, created_at FROM users ORDER BY id").all() as User[]; }
+export function listUsers(): User[] { const d = usersTable(); try { d.exec("ALTER TABLE users ADD COLUMN voter INTEGER NOT NULL DEFAULT 0"); } catch {} return d.prepare("SELECT id, nick, player_id, status, created_at, voter FROM users ORDER BY id").all() as User[]; }
 export function updateUser(id: number, playerId: number | null, status: string | null) {
   usersTable().prepare("UPDATE users SET player_id = ?, status = ? WHERE id = ?").run(playerId, status, id);
 }

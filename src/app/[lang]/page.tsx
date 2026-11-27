@@ -6,7 +6,11 @@ import { Badge, StandingsTable, NoData, ScorerLine } from "@/components/league";
 import { Sponsors } from "@/components/Footer";
 import { CLUB } from "@/content/club";
 import { getVideos } from "@/lib/veo";
+import MvpVote from "@/components/MvpVote";
+import { mvpProps } from "@/lib/mvp-view";
 import { localPhoto } from "@/content/portraits";
+
+export const dynamic = "force-dynamic";
 
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -29,6 +33,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const scorers = [...feed.squad].filter((p) => p.goals > 0).sort((a, b) => b.goals - a.goals || b.assists - a.assists).slice(0, 5);
   const [top, ...rest] = scorers;
   const nd = next ? fmtDate(lang, next.date) : null;
+  const mvp = last ? await mvpProps(feed, last, t) : null;
 
   return (
     <main>
@@ -99,6 +104,15 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
       </section>
 
+      {last && mvp && (
+        <section className="wrap" style={{ paddingTop: "clamp(40px,5vw,72px)" }}>
+          <div className="rule" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
+            <div><div className="kicker dark">J{last.round} · {fmtDate(lang, last.date).short}</div><h2 className="h-sec" style={{ marginTop: 4 }}>{t.mvpTitle}</h2></div>
+            <Link className="btn" href={`/${lang}/mvp`}>{t.mvpSeeAll} →</Link>
+          </div>
+          <MvpVote matchId={last.id} candidates={mvp.candidates} initial={mvp.initial} t={mvp.t} lang={lang} />
+        </section>
+      )}
       <section className="wrap" style={{ paddingTop: "clamp(56px,7vw,104px)", paddingBottom: "clamp(56px,7vw,104px)", display: "flex", flexWrap: "wrap", gap: "clamp(32px,4vw,56px)" }}>
         <div style={{ flex: "2 1 560px", minWidth: 0 }}>
           <div className="rule" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>

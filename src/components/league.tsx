@@ -84,7 +84,7 @@ export function FixtureRow({ feed, m, t, lang, next }: { feed: Feed; m: Match; t
   );
 }
 
-export function ResultCard({ feed, m, t, lang }: { feed: Feed; m: Match; t: Dict; lang: Lang }) {
+export function ResultCard({ feed, m, t, lang, mvp }: { feed: Feed; m: Match; t: Dict; lang: Lang; mvp?: { id: number; name: string }[] }) {
   const home = isMine(feed, m);
   const out = outcome(feed, m) ?? "D";
   const d = fmtDate(lang, m.date);
@@ -106,6 +106,7 @@ export function ResultCard({ feed, m, t, lang }: { feed: Feed; m: Match; t: Dict
           <div className="lst">{sc.map((s) => <ScorerLine key={s.name} s={s} lang={lang} />)}</div>
         </div>
       )}
+      {mvp && mvp.length > 0 && <div className="mvpb">{t.mvp}: {mvp.map((p, i) => <span key={p.id}>{i ? " · " : ""}<Link className="plk" href={`/${lang}/jugador/${p.id}`}>{p.name}</Link></span>)}</div>}
     </article>
   );
 }
