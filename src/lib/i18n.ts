@@ -141,6 +141,7 @@ const D = {
   mvpVotes: ["votos", "vots", "votes"],
   mvpVote1: ["voto", "vot", "vote"],
   mvpNoVotes: ["Todavía no hay votos.", "Encara no hi ha vots.", "No votes yet."],
+  mvpSelf: ["No puedes votarte a ti mismo", "No et pots votar a tu mateix", "You can't vote for yourself"],
   mvpRanking: ["MVP de la temporada", "MVP de la temporada", "Season MVPs"],
   mvpHistory: ["MVP por partido", "MVP per partit", "MVP by match"],
   mvpTie: ["empate", "empat", "tie"],

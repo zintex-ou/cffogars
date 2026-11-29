@@ -1,25 +1,26 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { userFromCookie } from "@/lib/guestbook";
+import { userFromCookie, type User } from "@/lib/guestbook";
 import { getFeed, played } from "@/lib/league";
 import { voteState, isVoter, castVote, myVote, results, totalVotes } from "@/lib/mvp";
 
 export const dynamic = "force-dynamic";
 
-async function payload(matchId: number, userId: number | null) {
+async function payload(matchId: number, u: User | null) {
   const feed = await getFeed();
   const m = feed?.matches.find((x) => x.id === matchId);
   if (!feed || !m || !played(m)) return null;
   const state = voteState(m);
+  const userId = u?.id ?? null;
   const mine = userId ? myVote(matchId, userId) : null;
   const total = totalVotes(matchId);
-  return { matchId, state, canVote: !!userId && isVoter(userId) && state === "open" && mine == null, loggedIn: !!userId, approved: !!userId && isVoter(userId), myVote: mine, total, results: results(matchId) };
+  return { matchId, state, canVote: !!userId && isVoter(userId) && state === "open" && mine == null, loggedIn: !!userId, approved: !!userId && isVoter(userId), myVote: mine, self: u?.player_id ?? null, total, results: results(matchId) };
 }
 
 export async function GET(req: Request) {
   const id = Number(new URL(req.url).searchParams.get("match"));
   const u = userFromCookie((await cookies()).get("gbu")?.value);
-  const p = await payload(id, u?.id ?? null);
+  const p = await payload(id, u);
   return p ? NextResponse.json(p) : NextResponse.json({ error: "not found" }, { status: 404 });
 }
 
@@ -35,6 +36,8 @@ export async function POST(req: Request) {
   if (voteState(m) !== "open") return NextResponse.json({ error: "closed" }, { status: 409 });
   const candidates = (m.lineup?.length ? m.lineup : feed.squad.map((p) => p.id));
   if (!candidates.includes(Number(b.playerId))) return NextResponse.json({ error: "noplayer" }, { status: 400 });
+  // players linked to their account cannot vote for themselves
+  if (u.player_id && Number(b.playerId) === u.player_id) return NextResponse.json({ error: "self" }, { status: 403 });
   if (!castVote(m.id, u.id, Number(b.playerId))) return NextResponse.json({ error: "voted" }, { status: 409 });
-  return NextResponse.json(await payload(m.id, u.id));
+  return NextResponse.json(await payload(m.id, u));
 }

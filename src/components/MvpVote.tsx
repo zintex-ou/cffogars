@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 export type Candidate = { id: number; name: string; surname: string; dorsal: number | null; photo: string | null };
-type Data = { state: "open" | "closed" | "pending"; canVote: boolean; loggedIn: boolean; approved: boolean; myVote: number | null; total: number; results: { playerId: number; votes: number }[] };
-export type MvpT = Record<"vote" | "yourVote" | "open" | "closed" | "pending" | "login" | "notApproved" | "votes" | "vote1" | "noVotes" | "nick" | "pass" | "register" | "errLogin" | "tie" | "winner" | "showAll" | "showLess", string>;
+type Data = { state: "open" | "closed" | "pending"; canVote: boolean; loggedIn: boolean; approved: boolean; myVote: number | null; self?: number | null; total: number; results: { playerId: number; votes: number }[] };
+export type MvpT = Record<"vote" | "yourVote" | "open" | "closed" | "pending" | "login" | "notApproved" | "votes" | "vote1" | "noVotes" | "nick" | "pass" | "register" | "errLogin" | "tie" | "winner" | "showAll" | "showLess" | "self", string>;
 
 export default function MvpVote({ matchId, candidates, initial, t, lang, compact = 0, featured = [] }: { matchId: number; candidates: Candidate[]; initial: Data; t: MvpT; lang: string; compact?: number; featured?: number[] }) {
   const [d, setD] = useState<Data>(initial);
@@ -15,10 +15,10 @@ export default function MvpVote({ matchId, candidates, initial, t, lang, compact
   useEffect(() => { setD(initial); }, [initial]);
 
   const vote = async (playerId: number) => {
-    if (!d.canVote || busy) return;
+    if (!d.canVote || busy || playerId === d.self) return;
     setBusy(true); setErr("");
     const r = await fetch("/api/mvp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ matchId, playerId }) });
-    if (r.ok) setD(await r.json()); else setErr((await r.json()).error ?? "error");
+    if (r.ok) setD(await r.json()); else { const e = (await r.json()).error ?? "error"; setErr(e === "self" ? t.self : e); }
     setBusy(false);
   };
   const doLogin = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -61,13 +61,13 @@ export default function MvpVote({ matchId, candidates, initial, t, lang, compact
       <ul className="mvp-list">
         {list.map((p) => {
           const v = votesOf(p.id), pct = d.total ? Math.round((v / d.total) * 100) : 0;
-          const mine = d.myVote === p.id, win = d.state === "closed" && show && v > 0 && v === top;
+          const mine = d.myVote === p.id, win = d.state === "closed" && show && v > 0 && v === top, self = p.id === d.self;
           return (
-            <li key={p.id} className={`${mine ? "mine" : ""} ${win ? "win" : ""} ${d.canVote ? "can" : ""}`}>
-              <button type="button" disabled={!d.canVote || busy} onClick={() => vote(p.id)}>
+            <li key={p.id} className={`${mine ? "mine" : ""} ${win ? "win" : ""} ${d.canVote && !self ? "can" : ""}`}>
+              <button type="button" disabled={!d.canVote || busy || self} title={self ? t.self : undefined} onClick={() => vote(p.id)}>
                 <span className="ph" style={p.photo ? { backgroundImage: `url(${p.photo})` } : undefined} />
                 <span className="nm"><small>{p.dorsal != null ? `#${p.dorsal} ` : ""}{p.name}</small><b>{p.surname}</b></span>
-                {show ? <span className="res"><b>{pct}%</b><small>{v}</small></span> : d.canVote ? <span className="go">{t.vote}</span> : null}
+                {show ? <span className="res"><b>{pct}%</b><small>{v}</small></span> : d.canVote && !self ? <span className="go">{t.vote}</span> : null}
                 {mine && <span className="chk" title={t.yourVote}>✓</span>}
                 {win && <span className="crown" title={t.winner}>★</span>}
                 {show && <span className="bar" style={{ width: `${pct}%` }} />}
