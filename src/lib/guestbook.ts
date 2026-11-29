@@ -68,7 +68,7 @@ export function consumeToken(token: string) {
 }
 
 /* ---------------- users & sessions ---------------- */
-export type User = { id: number; nick: string; player_id: number | null; status: string | null; created_at: string; voter?: number };
+export type User = { id: number; nick: string; player_id: number | null; status: string | null; created_at: string; voter?: number; admin?: number };
 export function usersTable() {
   const d = db();
   d.exec(`CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, nick TEXT NOT NULL UNIQUE COLLATE NOCASE, pass TEXT NOT NULL, player_id INTEGER, status TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))`);
@@ -96,7 +96,10 @@ export function login(nick: string, pass: string): User | null {
 export function getUser(id: number): User | null {
   return (usersTable().prepare("SELECT id, nick, player_id, status, created_at FROM users WHERE id = ?").get(id) as User) ?? null;
 }
-export function listUsers(): User[] { const d = usersTable(); try { d.exec("ALTER TABLE users ADD COLUMN voter INTEGER NOT NULL DEFAULT 0"); } catch {} return d.prepare("SELECT id, nick, player_id, status, created_at, voter FROM users ORDER BY id").all() as User[]; }
+function cols() { const d = usersTable(); for (const c of ["voter", "admin"]) { try { d.exec(`ALTER TABLE users ADD COLUMN ${c} INTEGER NOT NULL DEFAULT 0`); } catch {} } return d; }
+export function listUsers(): User[] { return cols().prepare("SELECT id, nick, player_id, status, created_at, voter, admin FROM users ORDER BY id").all() as User[]; }
+export function setAdmin(id: number, on: boolean) { cols().prepare("UPDATE users SET admin = ? WHERE id = ?").run(on ? 1 : 0, id); }
+export function isAdminUser(id: number | undefined | null) { if (!id) return false; const r = cols().prepare("SELECT admin FROM users WHERE id = ?").get(id) as { admin: number } | undefined; return !!r?.admin; }
 export function updateUser(id: number, playerId: number | null, status: string | null) {
   usersTable().prepare("UPDATE users SET player_id = ?, status = ? WHERE id = ?").run(playerId, status, id);
 }

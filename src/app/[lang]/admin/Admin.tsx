@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-type U = { id: number; nick: string; player_id: number | null; status: string | null; created_at: string; voter?: number };
+type U = { id: number; nick: string; player_id: number | null; status: string | null; created_at: string; voter?: number; admin?: number };
 type MV = { id: number; label: string; state: "open" | "closed" | "pending"; manual: boolean; total: number; top: string };
 type E = { id: number; name: string; message: string; created_at: string; nick: string | null };
 type M = { id: number; name: string; email: string; message: string; created_at: string };
@@ -16,8 +16,9 @@ export default function Admin({ authed, users, entries, messages, players, mvps 
   };
   if (!authed) {
     return (
-      <form className="gbform" style={{ maxWidth: 420 }} onSubmit={(e) => { e.preventDefault(); call({ action: "login", token: new FormData(e.currentTarget).get("token") }); }}>
-        <label>Admin token<input name="token" type="password" required /></label>
+      <form className="gbform" style={{ maxWidth: 420 }} onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); call({ action: "login", nick: fd.get("nick"), pass: fd.get("pass") }); }}>
+        <label>Nick<input name="nick" required autoComplete="username" /></label>
+        <label>Contrasenya<input name="pass" type="password" required autoComplete="current-password" /></label>
         {msg && <div className="msg err">{msg}</div>}
         <button className="submit" type="submit">Entrar</button>
       </form>
@@ -29,7 +30,7 @@ export default function Admin({ authed, users, entries, messages, players, mvps 
       <div>
         <h2 className="h-sec rule">Usuaris</h2>
         <div className="scroll"><table className="tbl" style={{ minWidth: 640 }}>
-          <thead><tr><th className="l">Nick</th><th className="l">Jugador</th><th className="l">Estat (frase sota el nom)</th><th>Vota MVP</th><th></th></tr></thead>
+          <thead><tr><th className="l">Nick</th><th className="l">Jugador</th><th className="l">Estat (frase sota el nom)</th><th>Vota MVP</th><th>Admin</th><th></th></tr></thead>
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
@@ -37,10 +38,11 @@ export default function Admin({ authed, users, entries, messages, players, mvps 
                 <td className="l"><select id={`p${u.id}`} defaultValue={u.player_id ?? ""} style={{ font: "inherit", padding: 6 }}><option value="">—</option>{players.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select></td>
                 <td className="l"><input id={`s${u.id}`} defaultValue={u.status ?? ""} maxLength={60} style={{ font: "inherit", padding: 6, width: "100%" }} placeholder="p. ex. Rei del tercer temps" /></td>
                 <td><input type="checkbox" defaultChecked={!!u.voter} onChange={(e) => call({ action: "voter", id: u.id, on: e.target.checked })} style={{ width: 20, height: 20 }} /></td>
+                <td><input type="checkbox" defaultChecked={!!u.admin} onChange={(e) => { if (!e.target.checked && !confirm("Treure admin?")) { e.target.checked = true; return; } call({ action: "admin", id: u.id, on: e.target.checked }); }} style={{ width: 20, height: 20 }} /></td>
                 <td><button className="btn" onClick={() => call({ action: "user", id: u.id, playerId: (document.getElementById(`p${u.id}`) as HTMLSelectElement).value || null, status: (document.getElementById(`s${u.id}`) as HTMLInputElement).value })}>Desa</button></td>
               </tr>
             ))}
-            {users.length === 0 && <tr><td className="l" colSpan={5} style={{ color: "var(--muted)" }}>Encara no hi ha usuaris registrats.</td></tr>}
+            {users.length === 0 && <tr><td className="l" colSpan={6} style={{ color: "var(--muted)" }}>Encara no hi ha usuaris registrats.</td></tr>}
           </tbody>
         </table></div>
       </div>
