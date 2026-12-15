@@ -49,14 +49,13 @@ export default async function Records({ params }: { params: Promise<{ lang: stri
       <div className="plist">
         {rows.map((p, i) => {
           const photo = localPhoto(p) ?? leagueAsset(p.photo);
-          return (
-            <Link key={p.id} href={`/${lang}/jugador/${p.id}`} className="prow">
-              <span className="rk">{i + 1}</span>
-              <span className="ph" style={photo ? { backgroundImage: `url(${photo})` } : undefined} />
-              <span className="nm">{p.name} <b>{p.surname}</b><small>{p.seasons.length > 1 ? `${p.seasons[0]} – ${p.seasons[p.seasons.length - 1]}` : p.seasons[0] ?? ""} · {p.pj} {t.matchesShort}</small></span>
-              <span className="v">{val(p)}<small>{unit}</small></span>
-            </Link>
-          );
+          const inner = <>
+            <span className="rk">{i + 1}</span>
+            <span className="ph" style={photo ? { backgroundImage: `url(${photo})` } : undefined} />
+            <span className="nm">{p.name} <b>{p.surname}</b><small>{p.seasons.length > 1 ? `${p.seasons[0]} – ${p.seasons[p.seasons.length - 1]}` : p.seasons[0] ?? ""}{p.pj > 0 ? ` · ${p.pj} ${t.matchesShort}` : ""}</small></span>
+            <span className="v">{val(p)}<small>{unit}</small></span>
+          </>;
+          return p.id > 0 ? <Link key={p.id} href={`/${lang}/jugador/${p.id}`} className="prow">{inner}</Link> : <span key={p.id} className="prow">{inner}</span>;
         })}
       </div>
     </div>
@@ -112,6 +111,7 @@ export default async function Records({ params }: { params: Promise<{ lang: stri
           <PlayerList title={t.careerApps} rows={S.mostApps} val={(p) => p.pj} unit={t.matchesShort} />
         </div>
         {S.topAssists.length > 0 && <div className="mcols" style={{ marginTop: 18 }}><PlayerList title={t.careerAssists} rows={S.topAssists} val={(p) => p.assists} unit={t.a.toLowerCase()} /></div>}
+        <p className="muted" style={{ marginTop: 14, fontSize: 13 }}>{t.legacyNote}: {S.legacy.map((L) => `${L.season} (${L.team}${L.note ? `, ${t.until} ${L.note}` : ""})`).join(" · ")}.</p>
 
         <h2 className="h-sec rule" style={{ marginTop: 40 }}>{t.bySeason}</h2>
         <div className="scroll"><table className="tbl" style={{ minWidth: 520 }}>

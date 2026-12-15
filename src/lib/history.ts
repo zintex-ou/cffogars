@@ -1,5 +1,6 @@
 /** All-time club history from the league (every season): records, streaks, "on this day". */
 import { LEAGUE_API_URL, TEAM_SLUG, type TeamInfo } from "./league";
+import { LEGACY_GOALS } from "@/content/legacy-goals";
 
 export type HistMatch = { id: number; season: string; group: string; round: number; date: string; home: TeamInfo; away: TeamInfo; homeGoals: number; awayGoals: number; mineHome: boolean };
 export type Career = { id: number; name: string; surname: string; dorsal: number | null; position: string; photo: string | null; active: boolean; seasons: string[]; goals: number; pen: number; assists: number; pj: number; yellows: number; reds: number };
@@ -41,7 +42,27 @@ export function current(seq: Seq[]): { kind: "W" | "L" | "U" | "N"; n: number } 
 export type Record = { w: number; d: number; l: number; gf: number; ga: number; pj: number };
 export const record = (xs: Seq[]): Record => ({ pj: xs.length, w: xs.filter((x) => x.r === "W").length, d: xs.filter((x) => x.r === "D").length, l: xs.filter((x) => x.r === "L").length, gf: xs.reduce((a, x) => a + x.gf, 0), ga: xs.reduce((a, x) => a + x.ga, 0) });
 
+const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+/** Career list with goals from seasons outside the league database folded in (matched by name fragment). */
+export function careerWithLegacy(career: Career[]): Career[] {
+  const out = career.map((c) => ({ ...c, seasons: [...c.seasons] }));
+  let nextId = -1;
+  for (const L of LEGACY_GOALS) for (const [who, goals, display] of L.goals) {
+    let c = out.find((x) => norm(`${x.name} ${x.surname}`).includes(norm(who)));
+    if (!c) {
+      const full = display ?? who; const parts = full.split(" ");
+      c = { id: nextId--, name: parts.length > 1 ? parts[0] : "", surname: parts.length > 1 ? parts.slice(1).join(" ") : full, dorsal: null, position: "MIG", photo: null, active: false, seasons: [], goals: 0, pen: 0, assists: 0, pj: 0, yellows: 0, reds: 0 };
+      out.push(c);
+    }
+    c.goals += goals;
+    if (!c.seasons.includes(L.season)) c.seasons.push(L.season);
+  }
+  for (const c of out) c.seasons.sort();
+  return out;
+}
+
 export function summary(h: History) {
+  const career = careerWithLegacy(h.career);
   const seq = sequence(h.matches);
   const bySeason = h.seasons.map((s) => ({ season: s, group: h.matches.find((m) => m.season === s)?.group ?? "", rec: record(seq.filter((x) => x.m.season === s)) })).filter((x) => x.rec.pj > 0);
   const wins = seq.filter((x) => x.r === "W").sort((a, b) => (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf || b.m.date.localeCompare(a.m.date));
@@ -58,9 +79,10 @@ export function summary(h: History) {
     cleanSheets: seq.filter((x) => x.ga === 0).length,
     unbeaten: longest(seq, (x) => x.r !== "L"), winning: longest(seq, (x) => x.r === "W"), scoring: longest(seq, (x) => x.gf > 0), winless: longest(seq, (x) => x.r !== "W"),
     streak: current(seq), opponents,
-    topScorers: [...h.career].filter((p) => p.goals > 0).sort((a, b) => b.goals - a.goals || a.pj - b.pj).slice(0, 10),
-    mostApps: [...h.career].filter((p) => p.pj > 0).sort((a, b) => b.pj - a.pj || b.goals - a.goals).slice(0, 10),
-    topAssists: [...h.career].filter((p) => p.assists > 0).sort((a, b) => b.assists - a.assists).slice(0, 5),
+    topScorers: career.filter((p) => p.goals > 0).sort((a, b) => b.goals - a.goals || a.pj - b.pj).slice(0, 10),
+    mostApps: career.filter((p) => p.pj > 0).sort((a, b) => b.pj - a.pj || b.goals - a.goals).slice(0, 10),
+    topAssists: career.filter((p) => p.assists > 0).sort((a, b) => b.assists - a.assists).slice(0, 5),
+    legacy: LEGACY_GOALS,
   };
 }
 

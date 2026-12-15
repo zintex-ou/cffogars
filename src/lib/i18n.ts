@@ -90,6 +90,8 @@ const D = {
   bdTomorrow: ["mañana", "demà", "tomorrow"],
   onThisDayKicker: ["Memoria del club", "Memòria del club", "Club memory"],
   noHistory: ["Todavía no hay historial.", "Encara no hi ha historial.", "No history yet."],
+  legacyNote: ["Goles de temporadas anteriores según las tablas de la liga", "Gols de temporades anteriors segons les taules de la lliga", "Goals from earlier seasons per the league tables"],
+  until: ["hasta el", "fins al", "until"],
   matchesShort: ["PJ", "PJ", "P"],
   goalsFor: ["Goles a favor", "Gols a favor", "Goals for"],
   goalsAgainst: ["Goles en contra", "Gols en contra", "Goals against"],
