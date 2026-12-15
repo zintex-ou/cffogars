@@ -24,9 +24,9 @@ export type Feed = {
   lastMatch: Match | null; nextMatch: Match | null; matches: Match[]; standings: Row[]; squad: Player[]; staff: Staff[]; generatedAt: string;
 };
 
-export async function getFeed(): Promise<Feed | null> {
+export async function getFeed(fresh = false): Promise<Feed | null> {
   try {
-    const res = await fetch(`${LEAGUE_API_URL}/api/public/team/${TEAM_SLUG}`, { next: { revalidate: 300 } });
+    const res = await fetch(`${LEAGUE_API_URL}/api/public/team/${TEAM_SLUG}`, fresh ? { cache: "no-store" } : { next: { revalidate: 300 } });
     if (!res.ok) return null;
     return (await res.json()) as Feed;
   } catch {
