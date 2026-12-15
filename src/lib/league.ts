@@ -48,7 +48,7 @@ export type PlayerCard = {
 export type SheetPlayer = { id: number; name: string; surname: string; dorsal: number | null; position: string; photo: string | null; entered: boolean; conceded: number | null };
 export type SheetEvent = { id: number; type: "gol" | "gol_pen" | "pen_fallat" | "gol_pp" | "groga" | "vermella" | "segona_groga"; minute: number | null; teamId: number | null; playerId: number; player: string | null; playerShort: string | null; assistId: number | null; assist: string | null; assistShort: string | null };
 export type FormItem = { id: number; round: number; date: string; home: TeamInfo; away: TeamInfo; homeGoals: number | null; awayGoals: number | null; r: "W" | "D" | "L" };
-export type TablePos = { pos: number; pj: number; pts: number; gf: number; gc: number };
+export type TablePos = { pos: number; pj: number; pts: number; gf: number; gc: number; prevPos: number | null };
 export type MatchSheet = {
   id: number; round: number; date: string; time: string | null; field: string | null; status: string; notes: string | null; played: boolean;
   home: TeamInfo; away: TeamInfo; homeGoals: number | null; awayGoals: number | null; referee: string | null;
@@ -66,6 +66,15 @@ export async function getMatch(id: number): Promise<MatchSheet | null> {
   } catch { return null; }
 }
 export const matchPath = (id: number, lang: string) => `/${lang}/partit/${id}`;
+/** Public feed of any team in the league (same shape as ours); used for opponent pages. */
+export async function getTeamFeed(slug: string): Promise<Feed | null> {
+  try {
+    const res = await fetch(`${LEAGUE_API_URL}/api/public/team/${slug}`, { next: { revalidate: 600 } });
+    if (!res.ok) return null;
+    return (await res.json()) as Feed;
+  } catch { return null; }
+}
+export const rivalPath = (t: { slug: string }, lang: string) => `/${lang}/rival/${t.slug}`;
 
 export async function getPlayer(id: number): Promise<PlayerCard | null> {
   if (!Number.isFinite(id)) return null;

@@ -1,3 +1,4 @@
+import PushToggle from "@/components/PushToggle";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLang, t as dict, fmtDate } from "@/lib/i18n";
@@ -29,6 +30,7 @@ export default async function Mvp({ params }: { params: Promise<{ lang: string }
       <section className="wrap section" style={{ display: "flex", flexWrap: "wrap", gap: "clamp(32px,5vw,72px)", alignItems: "flex-start" }}>
         <div style={{ flex: "1 1 360px", maxWidth: 560 }}>
           <p style={{ margin: "0 0 18px", fontSize: 17, color: "var(--ink-2)" }}>{t.mvpIntro}</p>
+          <PushToggle lang={lang} t={{ on: t.pushOn, off: t.pushOff, denied: t.pushDenied, unsupported: t.pushUnsupported, hint: t.pushHint }} />
           {current && cur ? (
             <>
               <div className="mvp-match">

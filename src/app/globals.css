@@ -603,3 +603,12 @@ a.rcard-sc, .rcard a.sc { text-decoration: none; }
 @media (max-width: 760px) { .forms { grid-template-columns: 1fr; } }
 .calbtn { display: inline-flex; flex-direction: column; gap: 4px; }
 .calbtn small { font-size: 12px; color: rgba(255,255,255,.75); max-width: 260px; line-height: 1.25; }
+.tn .rl, .mscore .tm a { color: inherit; text-decoration: none; }
+.tn .rl:hover, .mscore .tm a:hover { color: var(--green); }
+.rivpage .muted { color: var(--muted); }
+.rivnext { margin: 18px 0 0; font-size: 16px; }
+.rivnext a { color: var(--green-dark); text-decoration: none; font-weight: 600; }
+.rivnext a:hover { text-decoration: underline; }
+.jm .sc.W { color: var(--green-dark); } .jm .sc.L { color: var(--red); } .jm .sc.D { color: var(--draw); }
+.pushbtn { display: inline-flex; flex-direction: column; gap: 4px; margin: 14px 0 0; }
+.pushbtn small { font-size: 12px; color: var(--muted); }

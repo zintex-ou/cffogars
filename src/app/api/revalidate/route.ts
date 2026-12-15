@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidateTag, revalidatePath } from "next/cache";
 import { getFeed } from "@/lib/league";
-import { announceMvp } from "@/lib/mvp-announce";
+import { announceMvp, announcePreview } from "@/lib/mvp-announce";
 
 /** POST /api/revalidate?token=ADMIN_TOKEN — refresh cached data (Veo videos, league feed) and post MVP voting announcements. Called by cron after each league sync. */
 export async function POST(req: Request) {
@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   revalidateTag("veo", "max");
   revalidatePath("/", "layout");
   const feed = await getFeed(true);
-  const posts = feed ? announceMvp(feed) : [];
+  const posts = feed ? [...(await announceMvp(feed)), ...(await announcePreview(feed))] : [];
   if (posts.length) revalidatePath("/", "layout");
   return NextResponse.json({ ok: true, at: new Date().toISOString(), posts });
 }

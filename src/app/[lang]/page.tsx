@@ -7,6 +7,7 @@ import { Sponsors } from "@/components/Footer";
 import { CLUB } from "@/content/club";
 import { getVideos } from "@/lib/veo";
 import MvpVote from "@/components/MvpVote";
+import PushToggle from "@/components/PushToggle";
 import { mvpProps } from "@/lib/mvp-view";
 import { getHistory, onThisDay } from "@/lib/history";
 import { localPhoto } from "@/content/portraits";
@@ -118,6 +119,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <Link className="btn" href={`/${lang}/mvp`}>{t.mvpSeeAll} →</Link>
           </div>
           <MvpVote matchId={last.id} candidates={mvp.candidates} initial={mvp.initial} t={mvp.t} lang={lang} compact={3} featured={mvp.featured} />
+          <PushToggle lang={lang} t={{ on: t.pushOn, off: t.pushOff, denied: t.pushDenied, unsupported: t.pushUnsupported, hint: t.pushHint }} />
         </section>
       )}
       {bdays.length > 0 && (
@@ -162,7 +164,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             </div>
             <Link className="btn" href={`/${lang}/lliga`}>{t.fullTable} →</Link>
           </div>
-          <StandingsTable feed={feed} t={t} rows={excerpt} />
+          <StandingsTable feed={feed} t={t} rows={excerpt} lang={lang} />
         </div>
         <aside style={{ flex: "1 1 320px", minWidth: 0 }}>
           <div className="rule">

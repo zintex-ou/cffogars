@@ -40,6 +40,7 @@ export default async function Partit({ params }: { params: Promise<{ lang: strin
   const ourGoals = s.events.filter((e) => (e.type === "gol" || e.type === "gol_pen") && e.teamId === me).map((e) => `${e.playerShort ?? e.player}${e.minute != null ? ` ${e.minute}'` : ""}`);
   const feedMatch = feed.matches.find((m) => m.id === s.id);
   const mvp = s.played && mineInvolved && feedMatch ? await mvpProps(feed, feedMatch, t) : null;
+  const myPos = s.table ? (s.home.id === me ? s.table.home : s.away.id === me ? s.table.away : null) : null;
   const mvpNames = feedMatch && voteState(feedMatch) === "closed" ? winners(feedMatch.id).map((pid) => { const p = feed.squad.find((x) => x.id === pid); return p ? displayName(p) : null; }).filter(Boolean).join(" y ") : "";
 
   const isOurs = (teamId: number | null) => teamId === me;
@@ -118,9 +119,9 @@ export default async function Partit({ params }: { params: Promise<{ lang: strin
 
       <section className="wrap section mpage">
         <div className={`mscore${out ? " " + out : ""}`}>
-          <div className={`tm${s.home.id === me ? " me" : ""}`}><Badge team={s.home} size={64} dark={s.home.id === me} /><span>{s.home.name}</span></div>
+          <div className={`tm${s.home.id === me ? " me" : ""}`}><Badge team={s.home} size={64} dark={s.home.id === me} />{s.home.id === me ? <span>{s.home.name}</span> : <Link href={`/${lang}/rival/${s.home.slug}`}>{s.home.name}</Link>}</div>
           <div className="num">{s.played ? <>{s.homeGoals}<span className="dash">–</span>{s.awayGoals}</> : <small>{s.status === "postponed" ? t.notPlayedYet : (s.time ?? t.timeTbc)}</small>}</div>
-          <div className={`tm r${s.away.id === me ? " me" : ""}`}><Badge team={s.away} size={64} dark={s.away.id === me} /><span>{s.away.name}</span></div>
+          <div className={`tm r${s.away.id === me ? " me" : ""}`}><Badge team={s.away} size={64} dark={s.away.id === me} />{s.away.id === me ? <span>{s.away.name}</span> : <Link href={`/${lang}/rival/${s.away.slug}`}>{s.away.name}</Link>}</div>
         </div>
         <div className="mmeta">
           {out && <span className={`tag out ${out}`}>{out === "W" ? t.win : out === "D" ? t.draw : t.loss}</span>}
@@ -134,7 +135,8 @@ export default async function Partit({ params }: { params: Promise<{ lang: strin
           <ShareBar url={`${SITE}/${lang}/partit/${s.id}`} t={{ share: t.share, whatsapp: t.shareWhatsapp, copy: t.copyLink, copied: t.copied }}
             text={[`${out === "W" ? "✅" : out === "D" ? "🤝" : "❌"} J${s.round} · ${s.home.name} ${s.homeGoals}–${s.awayGoals} ${s.away.name}`,
               ...(ourGoals.length ? [`⚽ ${ourGoals.join(", ")}`] : []),
-              ...(mvpNames ? [`★ MVP: ${mvpNames}`] : [])].join("\n")} />
+              ...(mvpNames ? [`★ MVP: ${mvpNames}`] : []),
+              ...(myPos ? [`📊 ${myPos.pos}º · ${myPos.pts} pts${myPos.prevPos && myPos.prevPos !== myPos.pos ? ` (${myPos.prevPos > myPos.pos ? "↑" : "↓"}${Math.abs(myPos.prevPos - myPos.pos)})` : ""}`] : [])].join("\n")} />
         )}
         {s.played && (
           <div className="mcols">

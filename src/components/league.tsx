@@ -23,7 +23,7 @@ export function Badge({ team, size = 30, dark }: { team: TeamInfo; size?: number
   );
 }
 
-export function StandingsTable({ feed, t, rows, big }: { feed: Feed; t: Dict; rows?: Row[]; big?: boolean }) {
+export function StandingsTable({ feed, t, rows, big, lang }: { feed: Feed; t: Dict; rows?: Row[]; big?: boolean; lang: Lang }) {
   const list = rows ?? feed.standings;
   const n = feed.standings.length;
   return (
@@ -45,7 +45,7 @@ export function StandingsTable({ feed, t, rows, big }: { feed: Feed; t: Dict; ro
             return (
               <tr key={r.team.id} className={`${me ? "me" : ""} ${zone}`}>
                 <td className="pos l">{r.pos}</td>
-                <td className="l"><span className="tn"><Badge team={r.team} dark={me} size={big ? 34 : 30} />{r.team.name}</span></td>
+                <td className="l"><span className="tn"><Badge team={r.team} dark={me} size={big ? 34 : 30} />{me ? r.team.name : <Link href={`/${lang}/rival/${r.team.slug}`} className="rl">{r.team.name}</Link>}</span></td>
                 <td>{r.pj}</td><td>{r.w}</td><td>{r.d}</td><td>{r.l}</td>
                 {big && <><td>{r.gf}</td><td>{r.gc}</td></>}
                 <td>{r.dg > 0 ? `+${r.dg}` : r.dg}</td>

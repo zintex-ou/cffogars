@@ -23,7 +23,7 @@ export default async function Lliga({ params }: { params: Promise<{ lang: string
           <span style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ width: 16, height: 16, background: "var(--red)" }} />{t.releg}</span>
           <a href={`${LEAGUE_URL}/lliga/${encodeURIComponent(feed.group.name)}`} target="_blank" rel="noopener" style={{ marginLeft: "auto", fontWeight: 700 }}>{t.officialFooter} →</a>
         </div>
-        <div style={{ borderTop: "4px solid var(--green)" }}><StandingsTable feed={feed} t={t} big /></div>
+        <div style={{ borderTop: "4px solid var(--green)" }}><StandingsTable feed={feed} t={t} big lang={lang} /></div>
       </section>
       <Sponsors t={t} lang={lang} />
     </main>

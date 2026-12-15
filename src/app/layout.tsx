@@ -1,11 +1,15 @@
 import "./globals.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import PwaSetup from "@/components/PwaSetup";
 
 export const metadata: Metadata = {
   title: "CF Fogars Veterans",
   description: "Web oficial del CF Fogars Veterans · Fogars de la Selva",
   metadataBase: new URL(process.env.SITE_URL ?? "https://cffogars.com"),
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "CF Fogars", statusBarStyle: "black-translucent" },
 };
+export const viewport: Viewport = { themeColor: "#1b5e2a" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -18,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="icon" href="/icon-512.png" type="image/png" sizes="512x512" />
         <link rel="apple-touch-icon" href="/icon-180.png" />
       </head>
-      <body>{children}</body>
+      <body>{children}<PwaSetup /></body>
     </html>
   );
 }
