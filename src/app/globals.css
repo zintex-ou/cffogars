@@ -552,3 +552,11 @@ a.rcard-sc, .rcard a.sc { text-decoration: none; }
 .mem .row .me { font-weight: 800; }
 .mem .row > span:last-child { text-align: right; }
 .mem .row b { font-size: 30px; font-weight: 800; color: var(--green-dark); }
+.bdays { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.bd { display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 10px; border: 1px solid var(--line-2); color: inherit; text-decoration: none; min-width: 220px; }
+.bd:hover { background: var(--paper-2); color: inherit; }
+.bd.today { border-color: var(--green); background: #eef6ef; }
+.bd .ph { width: 44px; height: 44px; border-radius: 50%; background: var(--paper-2) center/cover no-repeat; flex: none; }
+.bd .nm { line-height: 1.2; }
+.bd .nm small { display: block; color: var(--muted); font-size: 13px; }
+.bd.today .nm small { color: var(--green-dark); font-weight: 700; }

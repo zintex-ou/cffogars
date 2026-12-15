@@ -36,6 +36,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const nd = next ? fmtDate(lang, next.date) : null;
   const mvp = last ? await mvpProps(feed, last, t) : null;
   const hist = await getHistory();
+  // birthdays in the next 7 days (month-day only; year is never published)
+  const now = new Date(), y = now.getUTCFullYear();
+  const inDays = (md: string) => { const [m, d] = md.split("-").map(Number); for (const yy of [y, y + 1]) { const diff = Math.round((Date.UTC(yy, m - 1, d) - Date.UTC(y, now.getUTCMonth(), now.getUTCDate())) / 86400e3); if (diff >= 0 && diff <= 7) return { diff, year: yy }; } return null; };
+  const bdays = feed.squad.filter((p) => p.birthday).map((p) => ({ p, hit: inDays(p.birthday!) })).filter((x): x is { p: typeof x.p; hit: { diff: number; year: number } } => !!x.hit).map((x) => ({ p: x.p, in: x.hit.diff, turns: x.p.birthYear ? x.hit.year - x.p.birthYear : null })).sort((a, b) => a.in - b.in);
   const memory = hist ? onThisDay(hist).slice(0, 3) : [];
 
   return (
@@ -114,6 +118,23 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <Link className="btn" href={`/${lang}/mvp`}>{t.mvpSeeAll} →</Link>
           </div>
           <MvpVote matchId={last.id} candidates={mvp.candidates} initial={mvp.initial} t={mvp.t} lang={lang} compact={3} featured={mvp.featured} />
+        </section>
+      )}
+      {bdays.length > 0 && (
+        <section className="wrap" style={{ paddingTop: "clamp(40px,5vw,72px)" }}>
+          <div className="rule"><div className="kicker dark">{t.birthdaysKicker}</div><h2 className="h-sec" style={{ marginTop: 4 }}>{t.birthdays}</h2></div>
+          <div className="bdays">
+            {bdays.map(({ p, in: n, turns }) => {
+              const photo = localPhoto(p) ?? leagueAsset(p.photo);
+              const [m, d] = p.birthday!.split("-").map(Number);
+              return (
+                <Link key={p.id} href={`/${lang}/jugador/${p.id}`} className={`bd${n === 0 ? " today" : ""}`}>
+                  <span className="ph" style={photo ? { backgroundImage: `url(${photo})` } : undefined} />
+                  <span className="nm">{p.name} <b>{p.surname}</b><small>{n === 0 ? `🎂 ${t.bdToday}` : n === 1 ? t.bdTomorrow : fmtDate(lang, `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`).dayMonth}{turns ? ` · ${turns} ${t.age}` : ""}</small></span>
+                </Link>
+              );
+            })}
+          </div>
         </section>
       )}
       {memory.length > 0 && (

@@ -13,7 +13,7 @@ export type Match = {
   home: TeamInfo; away: TeamInfo; homeGoals: number | null; awayGoals: number | null; events: GoalEvent[]; lineup?: number[];
 };
 export type Row = { pos: number; team: TeamInfo; pj: number; w: number; d: number; l: number; gf: number; gc: number; dg: number; pts: number; form: ("W" | "D" | "L")[] };
-export type Player = {
+export type Player = { birthday?: string | null; birthYear?: number | null;
   id: number; name: string; surname: string; position: string; dorsal: number | null; photo: string | null;
   pj: number; goals: number; pen: number; assists: number; yellows: number; reds: number; suspended: number;
 };
