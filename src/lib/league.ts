@@ -46,7 +46,7 @@ export type PlayerCard = {
   history: PlayerHistory[];
 };
 export type SheetPlayer = { id: number; name: string; surname: string; dorsal: number | null; position: string; photo: string | null; entered: boolean; conceded: number | null };
-export type SheetEvent = { id: number; type: "gol" | "gol_pen" | "pen_fallat" | "groga" | "vermella" | "segona_groga"; minute: number | null; teamId: number | null; playerId: number; player: string | null; playerShort: string | null; assistId: number | null; assist: string | null; assistShort: string | null };
+export type SheetEvent = { id: number; type: "gol" | "gol_pen" | "pen_fallat" | "gol_pp" | "groga" | "vermella" | "segona_groga"; minute: number | null; teamId: number | null; playerId: number; player: string | null; playerShort: string | null; assistId: number | null; assist: string | null; assistShort: string | null };
 export type MatchSheet = {
   id: number; round: number; date: string; time: string | null; field: string | null; status: string; notes: string | null; played: boolean;
   home: TeamInfo; away: TeamInfo; homeGoals: number | null; awayGoals: number | null; referee: string | null;

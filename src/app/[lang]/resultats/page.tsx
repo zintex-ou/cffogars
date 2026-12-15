@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLang, t as dict } from "@/lib/i18n";
 import { getFeed, played, outcome } from "@/lib/league";
@@ -20,10 +21,13 @@ export default async function Resultats({ params }: { params: Promise<{ lang: st
     <main>
       <section className="page-hero"><div className="wrap">
         <div><div className="kicker">{t.season} {feed.season} · {t.group} {groupName}</div><h1 className="h-page">{t.results}</h1></div>
-        <div className="record">
-          <div><b>{cnt("W")}</b><small>{t.wins}</small></div>
-          <div><b>{cnt("D")}</b><small>{t.draws}</small></div>
-          <div><b>{cnt("L")}</b><small>{t.losses}</small></div>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+          <div className="record">
+            <div><b>{cnt("W")}</b><small>{t.wins}</small></div>
+            <div><b>{cnt("D")}</b><small>{t.draws}</small></div>
+            <div><b>{cnt("L")}</b><small>{t.losses}</small></div>
+          </div>
+          <Link className="btn white" href={`/${lang}/records`}>{t.records} →</Link>
         </div>
       </div></section>
       <section className="wrap section rgrid">

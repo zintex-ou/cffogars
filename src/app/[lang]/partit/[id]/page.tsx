@@ -38,12 +38,43 @@ export default async function Partit({ params }: { params: Promise<{ lang: strin
     const label = e.playerShort ?? e.player ?? "?";
     return isOurs(e.teamId) ? <Link className="plk" href={`/${lang}/jugador/${e.playerId}`}>{label}</Link> : <span>{label}</span>;
   };
+  const Goal = ({ kind }: { kind: "gol" | "gol_pen" | "pen_fallat" | "gol_pp" }) => (
+    <span className={`gi ${kind}`} title={kind === "gol_pen" ? t.penShort : kind === "pen_fallat" ? t.missedPenShort : kind === "gol_pp" ? t.ownGoal : t.g}>⚽{kind === "gol_pen" && <i>P</i>}{kind === "pen_fallat" && <i className="x">✕</i>}{kind === "gol_pp" && <i className="pp">PP</i>}</span>
+  );
   const icon = (type: SheetEvent["type"]) =>
     type === "groga" ? <span className="cardico y" /> : type === "vermella" ? <span className="cardico r" /> : type === "segona_groga" ? <><span className="cardico y" /><span className="cardico r" /></>
-    : type === "pen_fallat" ? <span className="penx" title={t.missedPenShort}>⚽</span> : <span>⚽</span>;
-  const suffix = (e: SheetEvent) => e.type === "gol_pen" ? ` (${t.penShort})` : e.type === "pen_fallat" ? ` (${t.missedPenShort})` : e.type === "segona_groga" ? ` (${t.secondYellow})` : "";
-  const events = [...s.events].sort((a, b) => (a.minute ?? 999) - (b.minute ?? 999) || a.id - b.id);
+    : <Goal kind={type} />;
+  const suffix = (e: SheetEvent) => e.type === "gol_pen" ? ` (${t.penShort})` : e.type === "pen_fallat" ? ` (${t.missedPenShort})` : e.type === "gol_pp" ? ` (${t.ownGoal})` : e.type === "segona_groga" ? ` (${t.secondYellow})` : "";
+  // only our own line-up: the league has no opponent line-ups
+  const ownLineup = s.lineups ? (s.home.id === me ? s.lineups.home : s.away.id === me ? s.lineups.away : null) : null;
+  // goals only here; cards are shown next to the names in the line-up
+  const events = s.events.filter((e) => e.type === "gol" || e.type === "gol_pen" || e.type === "pen_fallat" || e.type === "gol_pp").sort((a, b) => (a.minute ?? 999) - (b.minute ?? 999) || a.id - b.id);
 
+  const marks = (pid: number) => {
+    const mine = s.events.filter((e) => e.playerId === pid);
+    const n = (f: (e: SheetEvent) => boolean) => mine.filter(f).length;
+    return { goals: n((e) => e.type === "gol"), pens: n((e) => e.type === "gol_pen"), own: n((e) => e.type === "gol_pp"), missed: n((e) => e.type === "pen_fallat"), assists: s.events.filter((e) => e.assistId === pid).length,
+      yellows: n((e) => e.type === "groga"), second: n((e) => e.type === "segona_groga"), reds: n((e) => e.type === "vermella") };
+  };
+  const Boot = () => <svg className="boot" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 15.5c0-.8.6-1.5 1.4-1.5H9l2.2-5.3c.3-.7 1-1.2 1.8-1.2h.8c.7 0 1.2.6 1.1 1.3L14 13h3.5c.9 0 1.7.5 2.1 1.3l.9 1.7c.4.9-.2 2-1.3 2H4.4c-.8 0-1.4-.7-1.4-1.5z"/><circle cx="19.5" cy="7" r="2.6" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg>;
+  const Sub = () => <svg className="subi" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 9h11l-3-3" fill="none" stroke="#1a9e3f" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M20 15H9l3 3" fill="none" stroke="#d33" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+  const Marks = ({ pid, sub }: { pid: number; sub?: boolean }) => {
+    const k = marks(pid);
+    if (!sub && !k.goals && !k.pens && !k.own && !k.missed && !k.assists && !k.yellows && !k.second && !k.reds) return null;
+    return (
+      <span className="mk">
+        {sub && <span title={t.sub}><Sub /></span>}
+        {Array.from({ length: k.goals }).map((_, i) => <Goal key={`g${i}`} kind="gol" />)}
+        {Array.from({ length: k.pens }).map((_, i) => <Goal key={`p${i}`} kind="gol_pen" />)}
+        {Array.from({ length: k.missed }).map((_, i) => <Goal key={`m${i}`} kind="pen_fallat" />)}
+        {Array.from({ length: k.own }).map((_, i) => <Goal key={`o${i}`} kind="gol_pp" />)}
+        {Array.from({ length: k.assists }).map((_, i) => <span key={`a${i}`} title={t.assistsFull}><Boot /></span>)}
+        {Array.from({ length: k.yellows }).map((_, i) => <span key={`y${i}`} title={t.yellowsFull}><span className="cardico y" /></span>)}
+        {k.second > 0 && <span className="c2" title={t.secondYellow}><span className="cardico y" /><span className="cardico r" /></span>}
+        {Array.from({ length: k.reds }).map((_, i) => <span key={`r${i}`} title={t.redsFull}><span className="cardico r" /></span>)}
+      </span>
+    );
+  };
   const Side = ({ team, L }: { team: TeamInfo; L: { titulars: SheetPlayer[]; suplents: SheetPlayer[] } }) => {
     const ours = team.id === me;
     const Row = ({ p, bench }: { p: SheetPlayer; bench?: boolean }) => {
@@ -51,7 +82,8 @@ export default async function Partit({ params }: { params: Promise<{ lang: strin
       const inner = <>
         {ours && <span className="ph" style={photo ? { backgroundImage: `url(${photo})` } : undefined} />}
         <span className="num">{p.dorsal ?? ""}</span>
-        <span className="nm">{p.name} <b>{p.surname}</b>{bench && !p.entered && <small> · {t.didNotPlay}</small>}</span>
+        <span className="nm">{p.name} <b>{p.surname}</b>{p.position === "POR" && <small> ({t.gkShort})</small>}{bench && !p.entered && <small> · {t.didNotPlay}</small>}</span>
+        <Marks pid={p.id} sub={bench && p.entered} />
       </>;
       return ours ? <Link className="lp" href={`/${lang}/jugador/${p.id}`}>{inner}</Link> : <span className="lp">{inner}</span>;
     };
@@ -92,7 +124,7 @@ export default async function Partit({ params }: { params: Promise<{ lang: strin
         {s.played && (
           <div className="mcols">
             <div>
-              <h2 className="h-sec rule">{t.incidents}</h2>
+              <h2 className="h-sec rule">{t.g}</h2>
               {events.length === 0 ? <p className="muted">{t.noIncidents}</p> : (
                 <ul className="mev">
                   {events.map((e) => (
@@ -112,12 +144,11 @@ export default async function Partit({ params }: { params: Promise<{ lang: strin
               )}
             </div>
             <div>
-              {s.lineups && (s.lineups.home.titulars.length + s.lineups.away.titulars.length > 0) && (
+              {ownLineup && ownLineup.titulars.length + ownLineup.suplents.length > 0 && (
                 <>
-                  <h2 className="h-sec rule">{t.lineups}</h2>
+                  <h2 className="h-sec rule">{t.lineup}</h2>
                   <div className="mlineups">
-                    <Side team={s.home} L={s.lineups.home} />
-                    <Side team={s.away} L={s.lineups.away} />
+                    <Side team={s.home.id === me ? s.home : s.away} L={ownLineup} />
                   </div>
                 </>
               )}

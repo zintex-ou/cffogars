@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLang, t as dict } from "@/lib/i18n";
 import { getFeed, leagueAsset } from "@/lib/league";
@@ -22,6 +23,7 @@ export default async function Historia({ params }: { params: Promise<{ lang: str
     <main>
       <section className="page-hero"><div className="wrap">
         <div><div className="kicker">{t.storyKicker}</div><h1 className="h-page">{t.historyTitle}</h1></div>
+        <Link className="btn white" href={`/${lang}/records`}>{t.records} →</Link>
       </div></section>
       {photo && <div className="hphoto" style={{ backgroundImage: `url(${photo})` }} />}
       {SEASON_PHOTOS.length > 0 && (

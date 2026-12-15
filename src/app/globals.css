@@ -487,9 +487,13 @@ a.rcard-sc, .rcard a.sc { text-decoration: none; }
 .mev .min { font-family: "Barlow Condensed"; font-weight: 800; font-size: 18px; color: var(--green-dark); }
 .mev .ic { display: inline-flex; gap: 3px; align-items: center; justify-content: center; }
 .mev .who small { color: var(--muted); font-size: 13px; }
-.mev .penx { position: relative; display: inline-block; }
-.mev .penx::after { content: "✕"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -55%); color: var(--card-red); font-weight: 900; font-size: 14px; }
-.mlineups { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 14px; }
+/* goal icon variants: penalty scored (P), penalty missed (✕), own goal (PP) */
+.gi { position: relative; display: inline-block; line-height: 1; }
+.gi i { position: absolute; right: -7px; bottom: -4px; font-style: normal; font-family: "Barlow Condensed"; font-weight: 800; font-size: 9px; line-height: 1; padding: 1px 2px; border-radius: 3px; background: var(--green); color: #fff; }
+.gi i.x { background: none; color: var(--card-red); font-size: 14px; right: auto; left: 50%; bottom: auto; top: 50%; transform: translate(-50%, -55%); padding: 0; font-weight: 900; }
+.gi i.pp { background: var(--card-red); }
+.gi.gol_pp { filter: grayscale(1) opacity(.75); }
+.mlineups { display: grid; grid-template-columns: 1fr; gap: 24px; margin-top: 14px; }
 .lineup h3 { margin: 0 0 10px; display: flex; align-items: center; gap: 8px; font-family: "Barlow Condensed"; font-weight: 800; font-size: 20px; text-transform: uppercase; line-height: 1.05; }
 .lineup .lh { font-family: "Barlow Condensed"; font-weight: 700; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 12px 0 6px; }
 .lineup .ll { display: flex; flex-direction: column; gap: 4px; }
@@ -499,6 +503,13 @@ a.rcard-sc, .rcard a.sc { text-decoration: none; }
 .lineup .lp .num { font-family: "Barlow Condensed"; font-weight: 800; font-size: 16px; color: var(--green-dark); width: 24px; text-align: right; flex: none; }
 .lineup .lp .nm { min-width: 0; }
 .lineup .lp small { color: var(--muted); }
+.lineup .lp .mk { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: 13px; color: var(--green-dark); }
+.lineup .lp .mk > span { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 4px; border: 1px solid var(--line-2); border-radius: 5px; background: #fff; }
+.lineup .lp .mk .boot, .lineup .lp .mk .subi { display: block; }
+.lineup .lp .mk .c2 { gap: 2px; }
+.lineup .lp .mk .cardico { width: 9px; height: 13px; border-radius: 1px; }
+.lineup .lp .mk .gi { font-size: 14px; }
+.lineup .lp .mk .gi i { right: -6px; bottom: -5px; }
 @media (max-width: 900px) { .mcols { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {
   .mscore { grid-template-columns: 1fr auto 1fr; gap: 8px; }
@@ -510,3 +521,34 @@ a.rcard-sc, .rcard a.sc { text-decoration: none; }
   .mev li.a { border-left-color: var(--line-2); }
   .mev li.a .who { order: 3; } .mev li.a .ic { order: 2; } .mev li.a .min { order: 1; }
 }
+
+/* records */
+.recpage .muted { color: var(--muted); }
+.rstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2px; background: var(--line-2); border: 1px solid var(--line-2); }
+.rstats div { background: #fff; padding: 18px 16px; }
+.rstats b { display: block; font-family: "Barlow Condensed"; font-weight: 800; font-size: 40px; line-height: 1; color: var(--green-dark); }
+.rstats small { display: block; margin-top: 6px; font-family: "Barlow Condensed"; font-weight: 700; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.recs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+.rec { display: flex; gap: 14px; align-items: center; padding: 14px 16px; background: var(--paper-2); border-left: 4px solid var(--green); }
+.rec > b { font-family: "Barlow Condensed"; font-weight: 800; font-size: 44px; line-height: 1; color: var(--green-dark); min-width: 48px; }
+.rec span { display: block; font-weight: 700; }
+.rec small { display: block; color: var(--muted); margin-top: 2px; }
+.h-sub { margin: 0 0 10px; font-family: "Barlow Condensed"; font-weight: 800; font-size: 22px; text-transform: uppercase; letter-spacing: .02em; }
+.plist { display: flex; flex-direction: column; gap: 4px; }
+.prow { display: grid; grid-template-columns: 26px 38px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 8px; color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); }
+.prow:hover { background: var(--paper-2); color: inherit; }
+.prow .rk { font-family: "Barlow Condensed"; font-weight: 800; font-size: 18px; color: var(--muted); text-align: right; }
+.prow .ph { width: 38px; height: 38px; border-radius: 50%; background: var(--paper-2) center/cover no-repeat; }
+.prow .nm { min-width: 0; line-height: 1.2; }
+.prow .nm small { display: block; color: var(--muted); font-size: 12px; }
+.prow .v { font-family: "Barlow Condensed"; font-weight: 800; font-size: 26px; color: var(--green-dark); line-height: 1; text-align: right; }
+.prow .v small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.memory { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 18px; }
+.mem { display: block; padding: 14px 16px; border: 1px solid var(--line-2); border-top: 5px solid var(--green); color: inherit; text-decoration: none; }
+.mem.D { border-top-color: var(--draw); } .mem.L { border-top-color: var(--red); }
+.mem:hover { background: var(--paper-2); color: inherit; }
+.mem small { display: block; font-family: "Barlow Condensed"; font-weight: 700; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.mem .row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; margin-top: 8px; font-family: "Barlow Condensed"; font-weight: 600; font-size: 18px; line-height: 1.05; text-transform: uppercase; }
+.mem .row .me { font-weight: 800; }
+.mem .row > span:last-child { text-align: right; }
+.mem .row b { font-size: 30px; font-weight: 800; color: var(--green-dark); }

@@ -8,6 +8,7 @@ import { CLUB } from "@/content/club";
 import { getVideos } from "@/lib/veo";
 import MvpVote from "@/components/MvpVote";
 import { mvpProps } from "@/lib/mvp-view";
+import { getHistory, onThisDay } from "@/lib/history";
 import { localPhoto } from "@/content/portraits";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +35,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const [top, ...rest] = scorers;
   const nd = next ? fmtDate(lang, next.date) : null;
   const mvp = last ? await mvpProps(feed, last, t) : null;
+  const hist = await getHistory();
+  const memory = hist ? onThisDay(hist).slice(0, 3) : [];
 
   return (
     <main>
@@ -111,6 +114,22 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <Link className="btn" href={`/${lang}/mvp`}>{t.mvpSeeAll} →</Link>
           </div>
           <MvpVote matchId={last.id} candidates={mvp.candidates} initial={mvp.initial} t={mvp.t} lang={lang} compact={3} featured={mvp.featured} />
+        </section>
+      )}
+      {memory.length > 0 && (
+        <section className="wrap" style={{ paddingTop: "clamp(40px,5vw,72px)" }}>
+          <div className="rule" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
+            <div><div className="kicker dark">{t.onThisDayKicker}</div><h2 className="h-sec" style={{ marginTop: 4 }}>{t.onThisDay}</h2></div>
+            <Link className="btn" href={`/${lang}/records`}>{t.records} →</Link>
+          </div>
+          <div className="memory">
+            {memory.map((x) => (
+              <Link key={x.m.id} href={`/${lang}/partit/${x.m.id}`} className={`mem ${x.r}`}>
+                <small>{x.m.season} · J{x.m.round} · {fmtDate(lang, x.m.date).short}</small>
+                <span className="row"><span className={x.m.mineHome ? "me" : ""}>{x.m.home.name}</span><b>{x.m.homeGoals}–{x.m.awayGoals}</b><span className={x.m.mineHome ? "" : "me"}>{x.m.away.name}</span></span>
+              </Link>
+            ))}
+          </div>
         </section>
       )}
       <section className="wrap" style={{ paddingTop: "clamp(56px,7vw,104px)", paddingBottom: "clamp(56px,7vw,104px)", display: "flex", flexWrap: "wrap", gap: "clamp(32px,4vw,56px)" }}>
