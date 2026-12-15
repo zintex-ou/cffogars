@@ -1,3 +1,4 @@
+import InstallButton from "@/components/InstallButton";
 import Link from "next/link";
 import { CLUB, SPONSORS_MAIN, SPONSORS_PARTNERS, type Sponsor } from "@/content/club";
 import type { Dict, Lang } from "@/lib/i18n";
@@ -61,6 +62,7 @@ export default function Footer({ t, lang, leagueUrl, leagueHost, logo }: { t: Di
       <div className="wrap bottom">
         <a href={leagueUrl} target="_blank" rel="noopener">{t.officialFooter}</a>
         <span>© {new Date().getFullYear()} {CLUB.name}</span>
+        <InstallButton t={{ install: t.installApp, installed: t.installed, ios: t.installIos, android: t.installAndroid, close: t.close }} />
         <a className="credit" href="https://zintex.dev" target="_blank" rel="noopener">{t.devBy} <img src="/zintex.svg" alt="Zintex" /></a>
       </div>
     </footer>
