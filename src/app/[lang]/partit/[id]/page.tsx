@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLang, t as dict, fmtDate } from "@/lib/i18n";
-import { getFeed, getMatch, mapUrl, LEAGUE_URL, type SheetEvent, type SheetPlayer, type TeamInfo } from "@/lib/league";
+import { getFeed, getMatch, mapUrl, displayName, LEAGUE_URL, type SheetEvent, type SheetPlayer, type TeamInfo } from "@/lib/league";
+
+const SITE = (process.env.SITE_URL ?? "https://cffogars.com").replace(/\/$/, "");
 import { getVideos } from "@/lib/veo";
 import { mvpProps } from "@/lib/mvp-view";
+import { voteState, winners } from "@/lib/mvp";
 import { Badge, NoData } from "@/components/league";
 import MvpVote from "@/components/MvpVote";
+import ShareBar from "@/components/ShareBar";
 import { localPhoto } from "@/content/portraits";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +18,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { id } = await params;
   const s = await getMatch(Number(id));
   if (!s) return {};
-  return { title: s.played ? `${s.home.name} ${s.homeGoals}–${s.awayGoals} ${s.away.name}` : `${s.home.name} – ${s.away.name}` };
+  const title = s.played ? `${s.home.name} ${s.homeGoals}–${s.awayGoals} ${s.away.name}` : `${s.home.name} – ${s.away.name}`;
+  const description = `Jornada ${s.round} · ${s.date}${s.time ? ` · ${s.time}` : ""}`;
+  const image = `/og/partit/${s.id}`;
+  return { title, description, openGraph: { title, description, type: "article", images: [{ url: image, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image", title, description, images: [image] } };
 }
 
 export default async function Partit({ params }: { params: Promise<{ lang: string; id: string }> }) {
@@ -30,8 +37,10 @@ export default async function Partit({ params }: { params: Promise<{ lang: strin
   const out = !s.played || s.homeGoals == null || s.awayGoals == null ? null
     : s.homeGoals === s.awayGoals ? "D" : (s.home.id === me) === (s.homeGoals > s.awayGoals) ? "W" : "L";
   const video = s.played ? (await getVideos()).find((v) => v.date === s.date) : undefined;
+  const ourGoals = s.events.filter((e) => (e.type === "gol" || e.type === "gol_pen") && e.teamId === me).map((e) => `${e.playerShort ?? e.player}${e.minute != null ? ` ${e.minute}'` : ""}`);
   const feedMatch = feed.matches.find((m) => m.id === s.id);
   const mvp = s.played && mineInvolved && feedMatch ? await mvpProps(feed, feedMatch, t) : null;
+  const mvpNames = feedMatch && voteState(feedMatch) === "closed" ? winners(feedMatch.id).map((pid) => { const p = feed.squad.find((x) => x.id === pid); return p ? displayName(p) : null; }).filter(Boolean).join(" y ") : "";
 
   const isOurs = (teamId: number | null) => teamId === me;
   const name = (e: SheetEvent) => {
@@ -121,6 +130,12 @@ export default async function Partit({ params }: { params: Promise<{ lang: strin
           <a href={`${LEAGUE_URL}/partit/${s.id}`} target="_blank" rel="noopener">{t.officialSheet} ↗</a>
         </div>
 
+        {s.played && (
+          <ShareBar url={`${SITE}/${lang}/partit/${s.id}`} t={{ share: t.share, whatsapp: t.shareWhatsapp, copy: t.copyLink, copied: t.copied }}
+            text={[`${out === "W" ? "✅" : out === "D" ? "🤝" : "❌"} J${s.round} · ${s.home.name} ${s.homeGoals}–${s.awayGoals} ${s.away.name}`,
+              ...(ourGoals.length ? [`⚽ ${ourGoals.join(", ")}`] : []),
+              ...(mvpNames ? [`★ MVP: ${mvpNames}`] : [])].join("\n")} />
+        )}
         {s.played && (
           <div className="mcols">
             <div>
