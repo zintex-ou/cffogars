@@ -8,10 +8,5 @@ export default function CalendarButton({ label, hint }: { label: string; hint: s
     // iOS/macOS and most phones understand webcal:; others get the file and can import it
     if (/iPhone|iPad|Macintosh|Android/.test(ua)) window.location.href = webcal; else window.location.href = `${window.location.protocol}//${host}/calendari.ics`;
   };
-  return (
-    <span className="calbtn">
-      <button type="button" className="btn white" onClick={open}>📅 {label}</button>
-      <small>{hint}</small>
-    </span>
-  );
+  return <button type="button" className="chip cal" title={hint} onClick={open}>📅 {label}</button>;
 }
