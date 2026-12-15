@@ -62,7 +62,7 @@ export default function Footer({ t, lang, leagueUrl, leagueHost, logo }: { t: Di
       <div className="wrap bottom">
         <a href={leagueUrl} target="_blank" rel="noopener">{t.officialFooter}</a>
         <span>© {new Date().getFullYear()} {CLUB.name}</span>
-        <InstallButton t={{ install: t.installApp, installed: t.installed, ios: t.installIos, android: t.installAndroid, close: t.close }} />
+        <InstallButton t={{ install: t.installApp, title: t.installTitle, step1: t.installStep1, step1Safari: t.installStep1Safari, step1Chrome: t.installStep1Chrome, step2: t.installStep2, step3: t.installStep3, android: t.installAndroid, close: t.close }} />
         <a className="credit" href="https://zintex.dev" target="_blank" rel="noopener">{t.devBy} <img src="/zintex.svg" alt="Zintex" /></a>
       </div>
     </footer>
