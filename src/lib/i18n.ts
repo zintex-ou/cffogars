@@ -124,7 +124,7 @@ const D = {
   pushOn: ["Avisos activados", "Avisos activats", "Notifications on"],
   installApp: ["Instalar la app", "Instal·lar l'app", "Install the app"],
   installed: ["App instalada", "App instal·lada", "App installed"],
-  installIos: ["En Safari: botón Compartir (cuadrado con flecha) → «Añadir a pantalla de inicio» → Añadir.", "A Safari: botó Compartir (quadrat amb fletxa) → «Afegir a pantalla d'inici» → Afegir.", "In Safari: Share button (square with arrow) → “Add to Home Screen” → Add."],
+  installIos: ["Pulsa el botón Compartir del navegador (el cuadrado con la flecha ⬆︎) → «Añadir a pantalla de inicio» → Añadir.", "Prem el botó Compartir del navegador (el quadrat amb la fletxa ⬆︎) → «Afegir a pantalla d'inici» → Afegir.", "Tap the browser's Share button (the square with the arrow ⬆︎) → “Add to Home Screen” → Add."],
   installAndroid: ["En Chrome: menú ⋮ → «Añadir a pantalla de inicio» o «Instalar aplicación».", "A Chrome: menú ⋮ → «Afegir a la pantalla d'inici» o «Instal·lar aplicació».", "In Chrome: menu ⋮ → “Add to Home screen” or “Install app”."],
   close: ["Cerrar", "Tancar", "Close"],
   pushOff: ["Avísame cuando haya votación", "Avisa'm quan hi hagi votació", "Notify me when voting opens"],
