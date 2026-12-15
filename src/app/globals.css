@@ -565,3 +565,41 @@ a.rcard-sc, .rcard a.sc { text-decoration: none; }
 .sharebar .btn.ghost { border-color: var(--line-2); color: var(--muted); }
 .sharebar .btn.wa { background: #25d366; border-color: #25d366; color: #fff; }
 .sharebar .btn.wa:hover { background: #1ebe5b; border-color: #1ebe5b; }
+
+/* player page: season chart and facts */
+.jchart { display: flex; align-items: flex-end; gap: 4px; margin-top: 14px; padding: 8px 0 0; overflow-x: auto; }
+.jc { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 26px; flex: none; text-decoration: none; color: inherit; }
+.jc .bars { display: flex; align-items: flex-end; gap: 2px; height: 60px; }
+.jc .bars .g { width: 10px; background: var(--green-dark); }
+.jc .bars .a { width: 6px; background: #fff; border: 2px solid var(--green-dark); box-sizing: border-box; }
+.jc .rd { font-family: "Barlow Condensed"; font-weight: 700; font-size: 12px; color: var(--muted); }
+.jc .rs { width: 18px; height: 5px; background: var(--line-2); }
+.jc.W .rs { background: var(--green); } .jc.D .rs { background: var(--draw); } .jc.L .rs { background: var(--red); }
+.jc.sub .rd::after { content: "○"; font-size: 8px; vertical-align: top; margin-left: 1px; }
+.jc:hover .rd { color: var(--green-dark); }
+.jlegend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.jlegend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+.jlegend i.g { background: var(--green-dark); } .jlegend i.a { background: #fff; border: 2px solid var(--green-dark); box-sizing: border-box; }
+.jlegend i.W { background: var(--green); height: 5px; } .jlegend i.D { background: var(--draw); height: 5px; } .jlegend i.L { background: var(--red); height: 5px; }
+.jfacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 2px; background: var(--line-2); border: 1px solid var(--line-2); margin-top: 18px; }
+.jfacts div { background: #fff; padding: 12px 14px; }
+.jfacts b { display: block; font-family: "Barlow Condensed"; font-weight: 800; font-size: 30px; line-height: 1; color: var(--green-dark); }
+.jfacts b small { font-size: 16px; color: var(--muted); font-weight: 700; margin-left: 2px; }
+.jfacts span { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); line-height: 1.25; }
+.jopp { margin: 14px 0 0; color: var(--muted); }
+.jopp b { color: var(--ink); }
+
+/* recent form on the match page */
+.forms { display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(24px, 4vw, 56px); margin-top: 14px; }
+.form h3 { margin: 0 0 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: "Barlow Condensed"; font-weight: 800; font-size: 20px; text-transform: uppercase; line-height: 1.05; }
+.form h3 small { font-size: 13px; letter-spacing: .08em; color: var(--muted); font-weight: 700; margin-left: 4px; }
+.fdots { display: flex; gap: 6px; margin-bottom: 8px; }
+.fd { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-family: "Barlow Condensed"; font-weight: 800; font-size: 15px; color: #fff; text-decoration: none; background: var(--line-2); }
+.fd.W { background: var(--green); } .fd.D { background: var(--draw); } .fd.L { background: var(--red); }
+.fd:hover { filter: brightness(1.1); color: #fff; }
+.flist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.flist .jm { white-space: normal; }
+.flist .jm .sc { font-size: 16px; }
+@media (max-width: 760px) { .forms { grid-template-columns: 1fr; } }
+.calbtn { display: inline-flex; flex-direction: column; gap: 4px; }
+.calbtn small { font-size: 12px; color: rgba(255,255,255,.75); max-width: 260px; line-height: 1.25; }

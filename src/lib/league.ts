@@ -47,11 +47,14 @@ export type PlayerCard = {
 };
 export type SheetPlayer = { id: number; name: string; surname: string; dorsal: number | null; position: string; photo: string | null; entered: boolean; conceded: number | null };
 export type SheetEvent = { id: number; type: "gol" | "gol_pen" | "pen_fallat" | "gol_pp" | "groga" | "vermella" | "segona_groga"; minute: number | null; teamId: number | null; playerId: number; player: string | null; playerShort: string | null; assistId: number | null; assist: string | null; assistShort: string | null };
+export type FormItem = { id: number; round: number; date: string; home: TeamInfo; away: TeamInfo; homeGoals: number | null; awayGoals: number | null; r: "W" | "D" | "L" };
+export type TablePos = { pos: number; pj: number; pts: number; gf: number; gc: number };
 export type MatchSheet = {
   id: number; round: number; date: string; time: string | null; field: string | null; status: string; notes: string | null; played: boolean;
   home: TeamInfo; away: TeamInfo; homeGoals: number | null; awayGoals: number | null; referee: string | null;
   events: SheetEvent[];
   lineups: { home: { titulars: SheetPlayer[]; suplents: SheetPlayer[] }; away: { titulars: SheetPlayer[]; suplents: SheetPlayer[] } } | null;
+  form: { home: FormItem[]; away: FormItem[] }; table: { home: TablePos | null; away: TablePos | null; teams: number };
   h2h: { wins: { home: number; away: number; draws: number }; goals: { home: number; away: number }; meetings: { id: number; season: string; date: string; home: TeamInfo; away: TeamInfo; homeGoals: number | null; awayGoals: number | null }[] };
 };
 /** Full match sheet (both teams) from the league; cached briefly like the feed. */

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLang, t as dict, posLabel, fmtDate } from "@/lib/i18n";
-import { getPlayer, getFeed, leagueAsset } from "@/lib/league";
-import { mvpTable } from "@/lib/mvp";
+import { getPlayer, getFeed, leagueAsset, played } from "@/lib/league";
+import { mvpTable, results as mvpResults, voteState } from "@/lib/mvp";
+import { getHistory, careerWithLegacy } from "@/lib/history";
 import { Badge } from "@/components/league";
 import { localPhoto } from "@/content/portraits";
 
@@ -29,6 +30,31 @@ export default async function Jugador({ params }: { params: Promise<{ lang: stri
   const photo = localPhoto(p) ?? leagueAsset(p.photo);
   const label = (r: string) => (t as Record<string, string>)[r] ?? r;
   const hist = [...history].reverse();
+
+  // --- deeper season stats (from the per-match history)
+  const mine = (x: { id: number }) => x.id === team.id;
+  const fin = history.filter((m) => m.status === "played" || m.status === "walkover");
+  const res = (m: typeof history[number]) => { const gf = mine(m.home) ? m.homeGoals! : m.awayGoals!, ga = mine(m.home) ? m.awayGoals! : m.homeGoals!; return gf > ga ? "W" : gf < ga ? "L" : "D"; };
+  const starts = fin.filter((m) => !m.sub).length, subs = fin.length - starts;
+  const fromPlay = st.goals - st.pen;
+  // longest run of consecutive team matches with this player (by round) and of consecutive matches scoring
+  const teamRounds = feed ? feed.matches.filter((m) => played(m)).map((m) => m.round).sort((a, b) => a - b) : [];
+  const playedRounds = new Set(fin.map((m) => m.round));
+  const run = (ok: (r: number) => boolean) => { let best = 0, cur = 0; for (const r of teamRounds) { cur = ok(r) ? cur + 1 : 0; best = Math.max(best, cur); } return best; };
+  const runPlayed = run((r) => playedRounds.has(r));
+  const scoringRounds = new Set(fin.filter((m) => m.goals > 0).map((m) => m.round));
+  const runScoring = run((r) => scoringRounds.has(r));
+  let curRun = 0; for (let i = teamRounds.length - 1; i >= 0 && playedRounds.has(teamRounds[i]); i--) curRun++;
+  // goals per opponent
+  const byOpp = new Map<string, { name: string; goals: number; assists: number; pj: number }>();
+  for (const m of fin) { const o = mine(m.home) ? m.away : m.home; const e = byOpp.get(o.name) ?? { name: o.name, goals: 0, assists: 0, pj: 0 }; e.goals += m.goals; e.assists += m.assists; e.pj++; byOpp.set(o.name, e); }
+  const favOpp = [...byOpp.values()].filter((o) => o.goals > 0).sort((a, b) => b.goals - a.goals || b.assists - a.assists).slice(0, 3);
+  // MVP votes received this season
+  const votes = feed ? feed.matches.filter((m) => played(m) && voteState(m) !== "pending").reduce((a, m) => a + (mvpResults(m.id).find((r) => r.playerId === p.id)?.votes ?? 0), 0) : 0;
+  // career across seasons (league + earlier seasons kept on the club site)
+  const h = feed && feed.team.id === team.id ? await getHistory() : null;
+  const career = h ? careerWithLegacy(h.career).find((c) => c.id === p.id) ?? null : null;
+  const maxG = Math.max(1, ...fin.map((m) => m.goals + m.assists));
   return (
     <main>
       <section className="page-hero"><div className="wrap">
@@ -63,6 +89,40 @@ export default async function Jugador({ params }: { params: Promise<{ lang: stri
             <div className={st.reds ? "warn" : ""}><b>{st.reds}</b><small><span className="cardico r" />{t.redsFull}</small></div>
             {mvps > 0 && <div><b>{mvps}</b><small>★ {t.mvpAwards}</small></div>}
           </div>
+
+          {fin.length > 0 && (
+            <>
+              <h2 className="h-sec rule" style={{ marginTop: 28 }}>{t.seasonChart}</h2>
+              <div className="jchart" aria-label={t.seasonChart}>
+                {history.map((m) => {
+                  const r = m.status === "played" || m.status === "walkover" ? res(m) : null;
+                  const hG = m.goals ? Math.max(8, Math.round((m.goals / maxG) * 56)) : 0, hA = m.assists ? Math.max(6, Math.round((m.assists / maxG) * 56)) : 0;
+                  return (
+                    <Link key={m.id} href={`/${lang}/partit/${m.id}`} className={`jc ${r ?? ""}${m.sub ? " sub" : ""}`} title={`J${m.round} · ${m.home.name} ${m.homeGoals ?? ""}–${m.awayGoals ?? ""} ${m.away.name}${m.goals ? ` · ${m.goals} ${t.goals}` : ""}${m.assists ? ` · ${m.assists} ${t.a}` : ""}`}>
+                      <span className="bars"><span className="g" style={{ height: hG }} /><span className="a" style={{ height: hA }} /></span>
+                      <span className="rd">{m.round}</span>
+                      <span className="rs" />
+                    </Link>
+                  );
+                })}
+              </div>
+              <div className="jlegend"><span><i className="g" />{t.g}</span><span><i className="a" />{t.assistsFull}</span><span><i className="W" />{t.win}</span><span><i className="D" />{t.draw}</span><span><i className="L" />{t.loss}</span><span className="subl">{t.subLegend}</span></div>
+
+              <div className="jfacts">
+                <div><b>{starts}<small>/{subs}</small></b><span>{t.startsSubs}</span></div>
+                <div><b>{fromPlay}<small>+{st.pen}</small></b><span>{t.goalsPlayPen}{st.suspended ? "" : ""}</span></div>
+                {history.some((m) => m.missedPen) && <div><b>{history.reduce((a, m) => a + m.missedPen, 0)}</b><span>{t.missedPen}</span></div>}
+                <div><b>{runPlayed}</b><span>{t.runPlayed}</span></div>
+                {runScoring > 1 && <div><b>{runScoring}</b><span>{t.runScoring}</span></div>}
+                {curRun > 0 && <div><b>{curRun}</b><span>{t.curRun}</span></div>}
+                {votes > 0 && <div><b>{votes}</b><span>{t.mvpVotesGot}</span></div>}
+                {career && career.seasons.length > 1 && <div><b>{career.goals}</b><span>{t.careerGoals} · {career.seasons[0]}–{career.seasons[career.seasons.length - 1]}</span></div>}
+              </div>
+              {favOpp.length > 0 && (
+                <p className="jopp">{t.favOpp}: {favOpp.map((o, i) => <span key={o.name}>{i ? " · " : ""}<b>{o.name}</b> {o.goals} {o.goals === 1 ? t.goal1 : t.goals}{o.assists ? ` + ${o.assists} ${t.a.toLowerCase()}` : ""}</span>)}</p>
+              )}
+            </>
+          )}
 
           {c.sanctions.length > 0 && (
             <>

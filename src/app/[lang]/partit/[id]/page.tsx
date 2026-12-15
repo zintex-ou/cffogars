@@ -171,6 +171,23 @@ export default async function Partit({ params }: { params: Promise<{ lang: strin
           </div>
         )}
 
+        {s.form && (s.form.home.length + s.form.away.length > 0) && (
+          <>
+            <h2 className="h-sec rule" style={{ marginTop: 36 }}>{t.formTitle}</h2>
+            <div className="forms">
+              {[{ team: s.home, f: s.form.home, pos: s.table?.home }, { team: s.away, f: s.form.away, pos: s.table?.away }].map(({ team, f, pos }) => (
+                <div key={team.id} className="form">
+                  <h3><Badge team={team} size={26} dark={team.id === me} />{team.name}{pos && <small>{pos.pos}º · {pos.pts} {t.pts} · {pos.gf}:{pos.gc}</small>}</h3>
+                  <div className="fdots">{[...f].reverse().map((x) => <Link key={x.id} href={`/${lang}/partit/${x.id}`} className={`fd ${x.r}`} title={`J${x.round} · ${x.home.name} ${x.homeGoals}–${x.awayGoals} ${x.away.name}`}>{x.r === "W" ? t.wShort : x.r === "D" ? t.dShort : t.lShort}</Link>)}</div>
+                  <ul className="flist">{f.map((x) => (
+                    <li key={x.id}><Link href={`/${lang}/partit/${x.id}`} className="jm"><span style={{ color: "var(--muted)", fontSize: 12 }}>J{x.round}</span><span className={x.home.id === team.id ? "me" : ""}>{x.home.name}</span><b className="sc">{x.homeGoals}–{x.awayGoals}</b><span className={x.away.id === team.id ? "me" : ""}>{x.away.name}</span></Link></li>
+                  ))}</ul>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
         <h2 className="h-sec rule" style={{ marginTop: 36 }}>{t.h2h}</h2>
         {s.h2h.meetings.length === 0 ? <p className="muted">{t.noH2h}</p> : (
           <>

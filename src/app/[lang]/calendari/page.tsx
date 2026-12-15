@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import CalendarButton from "@/components/CalendarButton";
 import { isLang, t as dict } from "@/lib/i18n";
 import { getFeed, isMine } from "@/lib/league";
 import { FixtureRow, NoData } from "@/components/league";
@@ -27,7 +28,10 @@ export default async function Calendari({ params, searchParams }: { params: Prom
     <main>
       <section className="page-hero"><div className="wrap">
         <div><div className="kicker">{t.season} {feed.season} · {t.group} {groupName}</div><h1 className="h-page">{t.fixtures}</h1></div>
-        <Filter chips={chips} current={f} />
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16 }}>
+          <Filter chips={chips} current={f} />
+          <CalendarButton label={t.addToCalendar} hint={t.calendarHint} />
+        </div>
       </div></section>
       <section className="wrap section" style={{ display: "flex", flexDirection: "column", gap: 48 }}>
         {rounds.map((r) => (
