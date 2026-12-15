@@ -45,6 +45,25 @@ export type PlayerCard = {
   sanctions: { reason: string; matches: number; remaining: number; startRound: number | null; notes: string | null }[];
   history: PlayerHistory[];
 };
+export type SheetPlayer = { id: number; name: string; surname: string; dorsal: number | null; position: string; photo: string | null; entered: boolean; conceded: number | null };
+export type SheetEvent = { id: number; type: "gol" | "gol_pen" | "pen_fallat" | "groga" | "vermella" | "segona_groga"; minute: number | null; teamId: number | null; playerId: number; player: string | null; playerShort: string | null; assistId: number | null; assist: string | null; assistShort: string | null };
+export type MatchSheet = {
+  id: number; round: number; date: string; time: string | null; field: string | null; status: string; notes: string | null; played: boolean;
+  home: TeamInfo; away: TeamInfo; homeGoals: number | null; awayGoals: number | null; referee: string | null;
+  events: SheetEvent[];
+  lineups: { home: { titulars: SheetPlayer[]; suplents: SheetPlayer[] }; away: { titulars: SheetPlayer[]; suplents: SheetPlayer[] } } | null;
+  h2h: { wins: { home: number; away: number; draws: number }; goals: { home: number; away: number }; meetings: { id: number; season: string; date: string; home: TeamInfo; away: TeamInfo; homeGoals: number | null; awayGoals: number | null }[] };
+};
+/** Full match sheet (both teams) from the league; cached briefly like the feed. */
+export async function getMatch(id: number): Promise<MatchSheet | null> {
+  try {
+    const res = await fetch(`${LEAGUE_API_URL}/api/public/match/${id}`, { next: { revalidate: 120 } });
+    if (!res.ok) return null;
+    return (await res.json()) as MatchSheet;
+  } catch { return null; }
+}
+export const matchPath = (id: number, lang: string) => `/${lang}/partit/${id}`;
+
 export async function getPlayer(id: number): Promise<PlayerCard | null> {
   if (!Number.isFinite(id)) return null;
   try {

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLang, t as dict, fmtDate, ordinal } from "@/lib/i18n";
-import { getFeed, LEAGUE_URL, LEAGUE_HOST, isMine, myScorers, mapUrl, matchUrl, leagueAsset, displayName, played } from "@/lib/league";
+import { getFeed, LEAGUE_URL, LEAGUE_HOST, isMine, myScorers, mapUrl, leagueAsset, displayName, played } from "@/lib/league";
 import { Badge, StandingsTable, NoData, ScorerLine } from "@/components/league";
 import { Sponsors } from "@/components/Footer";
 import { CLUB } from "@/content/club";
@@ -60,7 +60,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                 <div className="score-row">
                   <div className={`team${isMine(feed, last) ? "" : " other"}`}><Badge team={last.home} size={52} dark={isMine(feed, last)} />{last.home.name}</div>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                    <a className="score" href={matchUrl(last)} target="_blank" rel="noopener" title={t.report}>{last.homeGoals}<span className="dash">–</span>{last.awayGoals}</a>
+                    <Link className="score" href={`/${lang}/partit/${last.id}`} title={t.matchSheet}>{last.homeGoals}<span className="dash">–</span>{last.awayGoals}</Link>
                     <span className="tag" style={{ marginTop: 6, background: "var(--green-light)", color: "var(--green-dark)", fontSize: 14, letterSpacing: ".14em" }}>{t.final}</span>
                   </div>
                   <div className={`team${isMine(feed, last) ? " other" : ""}`}><Badge team={last.away} size={52} dark={!isMine(feed, last)} />{last.away.name}</div>

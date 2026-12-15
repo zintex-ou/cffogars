@@ -1,4 +1,4 @@
-import { type Feed, type Match, type Row, type TeamInfo, type Scorer, initials, isMine, played, outcome, myScorers, mapUrl, matchUrl, leagueAsset, playerUrl } from "@/lib/league";
+import { type Feed, type Match, type Row, type TeamInfo, type Scorer, initials, isMine, played, outcome, myScorers, mapUrl, leagueAsset, playerUrl } from "@/lib/league";
 import Link from "next/link";
 import { type Lang, type Dict, fmtDate } from "@/lib/i18n";
 import { localCrest } from "@/content/crests";
@@ -72,7 +72,7 @@ export function FixtureRow({ feed, m, t, lang, next }: { feed: Feed; m: Match; t
       <div className="when"><b>{d.day}</b><span>{d.short}{m.time && !played(m) ? ` · ${m.time} h` : ""}</span></div>
       <div className="teams">
         <span className={`h${home ? " me" : ""}`}>{m.home.name}</span>
-        <span className={`mid${played(m) ? ` played ${out}` : next ? " nx" : ""}${pp ? " pp" : ""}`}>{mid}</span>
+        <Link className={`mid${played(m) ? ` played ${out}` : next ? " nx" : ""}${pp ? " pp" : ""}`} href={`/${lang}/partit/${m.id}`} title={t.matchSheet}>{mid}</Link>
         <span className={`a${home ? "" : " me"}`}>{m.away.name}</span>
       </div>
       <div className="where">
@@ -97,7 +97,7 @@ export function ResultCard({ feed, m, t, lang, mvp }: { feed: Feed; m: Match; t:
       </div>
       <div className="body">
         <span className={`tm${home ? " me" : ""}`}>{m.home.name}</span>
-        <a className="sc" href={matchUrl(m)} target="_blank" rel="noopener" title={t.report}>{m.homeGoals}<span className="dash">–</span>{m.awayGoals}</a>
+        <Link className="sc" href={`/${lang}/partit/${m.id}`} title={t.matchSheet}>{m.homeGoals}<span className="dash">–</span>{m.awayGoals}</Link>
         <span className={`tm r${home ? "" : " me"}`}>{m.away.name}</span>
       </div>
       {sc.length > 0 && (

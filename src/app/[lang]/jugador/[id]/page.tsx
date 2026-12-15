@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLang, t as dict, posLabel, fmtDate } from "@/lib/i18n";
-import { getPlayer, getFeed, leagueAsset, LEAGUE_URL } from "@/lib/league";
+import { getPlayer, getFeed, leagueAsset } from "@/lib/league";
 import { mvpTable } from "@/lib/mvp";
 import { Badge } from "@/components/league";
 import { localPhoto } from "@/content/portraits";
@@ -87,11 +87,11 @@ export default async function Jugador({ params }: { params: Promise<{ lang: stri
                   <tr key={m.id}>
                     <td className="l" style={{ whiteSpace: "nowrap" }}><b>J{m.round}</b> <span style={{ color: "var(--muted)" }}>{fmtDate(lang, m.date).short}</span></td>
                     <td className="l">
-                      <a href={`${LEAGUE_URL}/partit/${m.id}`} target="_blank" rel="noopener" className="jm">
+                      <Link href={`/${lang}/partit/${m.id}`} className="jm">
                         <span className={mine(m.home) ? "me" : ""}><Badge team={m.home} size={22} dark={mine(m.home)} />{m.home.name}</span>
                         <b className="sc">{fin ? `${m.homeGoals}–${m.awayGoals}` : "–"}</b>
                         <span className={mine(m.away) ? "me" : ""}>{m.away.name}<Badge team={m.away} size={22} dark={mine(m.away)} /></span>
-                      </a>
+                      </Link>
                       {m.sub && <span style={{ color: "var(--muted)", fontSize: 12 }}> · {t.sub}</span>}
                     </td>
                     <td style={{ fontFamily: "Barlow Condensed", fontWeight: 800, fontSize: 18, color: "var(--green-dark)" }}>{m.goals ? `${m.goals}${m.pen ? ` (${m.pen})` : ""}` : ""}{m.missedPen ? <span title={t.missedPen} style={{ color: "var(--card-red)", fontSize: 13, marginLeft: 4 }}>✕{m.missedPen > 1 ? m.missedPen : ""}</span> : null}</td>
