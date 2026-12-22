@@ -7,6 +7,7 @@ type VeoMatch = { slug: string; title: string; start: string; privacy: string; t
 
 /** Match slugs added by hand when the club listing is not reachable (newest first). Title, date and thumbnail come from the public match endpoint. */
 const SLUGS = [
+  "20261219-partido-cf-fogars-v7f7f8f0",
   "20261212-partido-cf-fogars-v0aaf424",
   "20261128-partido-cf-fogars-v70d5772",
   "20261121-partido-cf-fogars-v0afc438",
